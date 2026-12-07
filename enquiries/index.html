@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<title>Enquiries | Al Ain Tours &amp; Travels Admin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/png" href="../public/images/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin gate" data-page="enquiries">
+<div class="shell">
+<aside class="side"></aside>
+<div class="content"><main class="page">
+  <div class="page-head">
+    <div><h1>Customer enquiries</h1><p>New enquiries show as unread. Open one with the eye icon, record what you did, and it is marked as read.</p></div>
+    <div class="head-actions"><button class="btn-icon" id="e-refresh" type="button" aria-label="Refresh"><i data-i="refresh"></i></button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="stat-ic"><i data-i="inbox"></i></span><div><b id="st-total">0</b><span>Total</span></div></div>
+    <div class="stat unread"><span class="stat-ic"><i data-i="mail"></i></span><div><b id="st-unread">0</b><span>Unread</span></div></div>
+    <div class="stat read"><span class="stat-ic"><i data-i="badge"></i></span><div><b id="st-read">0</b><span>Read</span></div></div>
+  </div>
+  <div class="toolbar"><div class="seg" id="e-tabs" role="tablist"><button class="tab on" data-f="all" type="button">All</button><button class="tab" data-f="unread" type="button">Unread</button><button class="tab" data-f="read" type="button">Read</button></div></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Received</th><th>Customer</th><th>Phone</th><th>Service</th><th>Travel details</th><th>Message</th><th>Status</th><th id="th-handled" hidden>Handled by</th><th>Action</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main></div>
+</div>
+<dialog id="rdlg" aria-labelledby="r-title">
+  <form id="rform" novalidate>
+    <div class="dlg-head"><span class="dlg-ic "><i data-i="eye"></i></span><div class="dlg-title"><h2 id="r-title">Mark as read</h2><p>Record what was done about this enquiry</p></div><button class="x" id="r-x" type="button" aria-label="Close"><i data-i="close"></i></button></div>
+    <div class="dlg-body">
+      <div class="sumcard"><span class="av2" id="r-av"></span><div><b id="r-name"></b><span id="r-meta"></span></div></div>
+      <div class="fsec"><h4>What action was taken?</h4><fieldset class="opts"><legend class="sr">Action taken</legend><label class="opt"><input type="radio" name="r-action" value="Called customer"><span class="oi"><i data-i="phone"></i></span><span>Called customer</span></label><label class="opt"><input type="radio" name="r-action" value="Sent WhatsApp message"><span class="oi"><i data-i="chat"></i></span><span>Sent WhatsApp message</span></label><label class="opt"><input type="radio" name="r-action" value="Replied by email"><span class="oi"><i data-i="mail"></i></span><span>Replied by email</span></label><label class="opt"><input type="radio" name="r-action" value="Booking completed"><span class="oi"><i data-i="badge"></i></span><span>Booking completed</span></label><label class="opt"><input type="radio" name="r-action" value="Quote shared"><span class="oi"><i data-i="receipt"></i></span><span>Quote shared</span></label><label class="opt"><input type="radio" name="r-action" value="Customer not reachable"><span class="oi"><i data-i="phoneoff"></i></span><span>Customer not reachable</span></label><label class="opt"><input type="radio" name="r-action" value="No action needed"><span class="oi"><i data-i="slash"></i></span><span>No action needed</span></label><label class="opt"><input type="radio" name="r-action" value="Other"><span class="oi"><i data-i="dots"></i></span><span>Other</span></label></fieldset></div>
+      <div class="field"><label for="r-note">Note <em>(optional)</em></label><textarea id="r-note" rows="3" maxlength="500" placeholder="Add any detail your team should know"></textarea></div>
+      <p class="alert" id="r-err" role="alert" hidden></p>
+    </div>
+    <div class="dlg-foot"><button class="btn btn-out" id="r-cancel" type="button">Cancel</button><button class="btn btn-navy" id="r-save" type="submit"><span class="label">Mark as read</span></button></div>
+  </form>
+</dialog>
+<noscript><p class="alert" style="margin:20px">JavaScript is required for the admin portal.</p></noscript><script src="../js/config.js"></script><script src="../js/admin.js"></script>
+</body></html>

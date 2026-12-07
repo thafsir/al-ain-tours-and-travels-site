@@ -8,6 +8,13 @@
 
   $("#year").textContent = new Date().getFullYear();
 
+  /* gentle reveal-on-scroll (progressive enhancement) */
+  if ("IntersectionObserver" in window && !reduce) {
+    document.documentElement.classList.add("js");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+    $$(".head, .card, .why > div, .about > *, .contact-grid > *").forEach((el, i) => { el.classList.add("reveal"); el.style.setProperty("--d", (i % 3) * 70 + "ms"); io.observe(el); });
+  }
+
   /* header shadow + mobile menu */
   const onScroll = () => header.classList.toggle("scrolled", scrollY > 12);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
