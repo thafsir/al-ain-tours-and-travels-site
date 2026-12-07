@@ -149,4 +149,29 @@
     }
   });
   $("#again").addEventListener("click", () => { success.hidden = true; $("#full_name").focus(); });
+
+  /* live INR exchange-rate ticker */
+  const FX_CURRENCIES = [["USD", "United States", "us"], ["AED", "UAE", "ae"], ["SAR", "Saudi Arabia", "sa"], ["OMR", "Oman", "om"], ["QAR", "Qatar", "qa"], ["KWD", "Kuwait", "kw"], ["BHD", "Bahrain", "bh"], ["GBP", "United Kingdom", "gb"], ["EUR", "Eurozone", "eu"], ["SGD", "Singapore", "sg"], ["MYR", "Malaysia", "my"], ["AUD", "Australia", "au"], ["CAD", "Canada", "ca"], ["THB", "Thailand", "th"], ["LKR", "Sri Lanka", "lk"]];
+  const fxBanner = $("#fx-banner"), fxTrack = $("#fx-track");
+  const fxFmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const renderFx = (rates) => {
+    const items = FX_CURRENCIES.filter(([code]) => rates[code]).map(([code, name, flag]) =>
+      `<span class="fx-item"><img src="https://flagcdn.com/w40/${flag}.png" alt="${name} flag" loading="lazy"><b>1 ${code}</b><span class="fx-rate">= ₹${fxFmt.format(1 / rates[code])}</span></span>`);
+    if (!items.length) return;
+    const row = items.join("");
+    fxTrack.innerHTML = row + row;
+    fxBanner.hidden = false;
+  };
+  const loadFx = async () => {
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/INR");
+      if (!res.ok) throw new Error("status " + res.status);
+      const data = await res.json();
+      if (data.result === "success" && data.rates) renderFx(data.rates);
+    } catch (e) {
+      console.error("FX rates unavailable", e);
+    }
+  };
+  loadFx();
+  setInterval(loadFx, 10 * 60 * 1000);
 })();

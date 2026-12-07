@@ -452,10 +452,10 @@
     const my = ++runId;
     hydrate();
     const s = await guard("staff", ["admin", "manager"]); if (!s || my !== runId) return;
-    const admin = s.role === "admin", cols = admin ? 6 : 5;
+    const admin = s.role === "admin", cols = 6;
     $("#staff-title").textContent = admin ? "Staff & roles" : "My team";
-    $("#staff-sub").textContent = admin ? "Create staff accounts, set their role and who they report to." : "The staff members assigned to you.";
-    $("#st-add").hidden = !admin; $("#th-staff-act").hidden = !admin; $("#plan-card").hidden = !admin;
+    $("#staff-sub").textContent = admin ? "Create staff accounts, set their role and who they report to." : "The staff members assigned to you. You can edit their details.";
+    $("#st-add").hidden = !admin; $("#th-staff-act").hidden = false; $("#plan-card").hidden = !admin;
     const body = $("#staff-rows"), dlg = $("#stdlg"), form = $("#stform"), err = $("#st-err");
     const f = (k) => $("#st_" + k);
     let list = [], editing = null, busy = false;
@@ -465,7 +465,7 @@
       body.innerHTML = list.map((u, i) => `<tr class="${u.active ? "" : "inactive"}"><td data-label="Name"><div class="who"><span class="av2">${initial(u.display_name)}</span><div><span class="nm">${esc(u.display_name)}</span><span class="sm">${esc(u.username)}</span></div></div></td>
         <td data-label="Role"><span class="rolepill ${esc(u.role)}">${esc(ROLE[u.role] || u.role)}</span></td><td data-label="Reports to">${u.manager_name ? esc(u.manager_name) : '<span class="muted">-</span>'}</td>
         <td data-label="Phone">${u.phone ? esc(u.phone) : '<span class="muted">-</span>'}</td><td data-label="Status"><span class="pill ${u.active ? "Read" : "Off"}">${u.active ? "Active" : "Inactive"}</span></td>
-        ${admin ? `<td data-label="Action"><button class="btn btn-sm btn-ghost" data-idx="${i}">${ICON.edit}Edit</button></td>` : ""}</tr>`).join("");
+        <td data-label="Action"><button class="btn btn-sm btn-ghost" data-idx="${i}">${ICON.edit}Edit</button></td></tr>`).join("");
     }
     async function load() {
       try { const data = await call("staff_list"); if (my !== runId) return; list = uniq(data); render(); }
@@ -481,7 +481,9 @@
       f("display_name").value = u ? u.display_name : ""; f("username").value = u ? u.username : ""; f("role").value = u ? u.role : "staff";
       f("phone").value = u && u.phone ? u.phone : ""; f("active").checked = u ? u.active : true;
       f("password").value = ""; $("#st-pw-label").textContent = u ? "New password (leave blank to keep the current one)" : "Password";
-      managersFor(u && u.id, u && u.manager_id); syncRole(); dlg.showModal(); f("display_name").focus();
+      managersFor(u && u.id, u && u.manager_id); syncRole();
+      const locked = !admin && !!u; f("role").disabled = locked; f("manager").disabled = locked;
+      dlg.showModal(); f("display_name").focus();
     }
     const syncRole = () => { $("#st-mgr-field").hidden = f("role").value === "admin"; };
     f("role").addEventListener("change", syncRole);
