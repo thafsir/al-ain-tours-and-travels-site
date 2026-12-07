@@ -175,11 +175,11 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy);backg
 .js .reveal.in{opacity:1;transform:none}
 
 /* live INR rate ticker */
-.fx-banner{background:var(--navy);color:#fff;overflow:hidden;white-space:nowrap;font-size:.94rem}
-.fx-track{display:inline-flex;align-items:center;gap:48px;padding:11px 0;animation:fx-scroll 38s linear infinite;will-change:transform}
+.fx-banner{background:var(--navy);color:#fff;overflow:hidden;white-space:nowrap;font-size:1.08rem}
+.fx-track{display:inline-flex;align-items:center;gap:56px;padding:6px 0;animation:fx-scroll 70s linear infinite;will-change:transform}
 .fx-banner:hover .fx-track{animation-play-state:paused}
 .fx-item{display:inline-flex;align-items:center;gap:10px}
-.fx-item img{width:24px;height:17px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.fx-item img{width:30px;height:21px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .fx-item b{font-weight:700}
 .fx-item .fx-rate{color:#ffd9d9;font-weight:600}
 @keyframes fx-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
