@@ -483,6 +483,7 @@
       f("password").value = ""; $("#st-pw-label").textContent = u ? "New password (leave blank to keep the current one)" : "Password";
       managersFor(u && u.id, u && u.manager_id); syncRole();
       const locked = !admin && !!u; f("role").disabled = locked; f("manager").disabled = locked;
+      $("#st-access").style.display = admin ? "" : "none"; $("#st-access-h").hidden = !admin;
       dlg.showModal(); f("display_name").focus();
     }
     const syncRole = () => { $("#st-mgr-field").hidden = f("role").value === "admin"; };
