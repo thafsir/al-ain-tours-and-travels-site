@@ -94,8 +94,8 @@ p{margin:0 0 1em}
 .contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,4vw,56px);align-items:stretch}
 .contact-grid>*{min-width:0}
 .info{display:flex;flex-direction:column;min-height:100%}
-.map-card{width:100%;flex:1 1 auto;min-height:280px;margin-top:4px;border-radius:20px;overflow:hidden;background:#e8ebfb;box-shadow:0 0 0 1px var(--line),0 24px 44px -32px rgba(20,24,122,.55);display:flex}
-.map-card iframe{display:block;width:100%;height:100%;min-height:280px;border:0;flex:1}
+.map-card{width:100%;flex:1 1 auto;min-height:280px;margin-top:4px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 0 0 4px rgba(20,24,122,.06),0 34px 60px -40px rgba(20,24,122,.55);display:flex;padding:8px}
+.map-card iframe{display:block;width:100%;max-width:100%;height:100%;min-height:264px;border:0;border-radius:18px;flex:1}
 .info h3{font-size:1.05rem;margin:0 0 8px}
 .info h3:not(:first-child){margin-top:22px}
 .row{display:flex;align-items:center;gap:12px;padding:8px 0;font-weight:500;overflow-wrap:anywhere}.row a{transition:color .2s}.row a:hover{color:var(--red-d);text-decoration:underline}
@@ -138,9 +138,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy);backg
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding:22px 0 calc(84px + env(safe-area-inset-bottom));font-size:.9rem}
 .legal a{display:inline;padding:0}
 
-/* whatsapp float */
-.wa-float{position:fixed;z-index:80;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:calc(100vw - 32px);line-height:1;white-space:nowrap;background:var(--wa);color:#fff;font:700 1rem/1 var(--f-body);padding:12px 18px 12px 12px;border-radius:999px;box-shadow:0 14px 30px -10px rgba(18,140,74,.9);transition:transform .25s,box-shadow .25s,background .25s}
-.wa-float .ic{width:26px;height:26px;max-width:none;flex:none;display:block}
+/* whatsapp float — same left edge as .wrap, so it stays with the page at every width */
+.wa-float{position:fixed;z-index:80;left:max(16px,calc((100% - min(1180px,100% - 40px)) / 2));bottom:max(16px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:calc(100% - 32px);line-height:1;white-space:nowrap;background:var(--wa);color:#fff;font:700 1rem/1 var(--f-body);padding:12px 18px 12px 12px;border-radius:999px;box-shadow:0 14px 30px -10px rgba(18,140,74,.9);transition:transform .25s,box-shadow .25s,background .25s}
+.wa-float .ic{width:28px;height:28px;max-width:none;flex:none;display:block}
 .wa-float span{display:block;line-height:1}
 .wa-float:hover{transform:translateY(-4px) scale(1.04);background:#1fbb59;box-shadow:0 20px 34px -10px rgba(18,140,74,.9)}
 .wa-float::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,211,102,.55);animation:ping 2.8s ease-out infinite;z-index:-1}
@@ -167,7 +167,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy);backg
  .cards,.why,.two,.foot-grid{grid-template-columns:1fr}
  .chip{display:none}
  .actions .btn{width:100%}
- .wa-float{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));padding:11px 14px 11px 11px;font-size:.94rem}
+ .wa-float{bottom:max(12px,env(safe-area-inset-bottom));padding:11px 14px 11px 11px;font-size:.94rem}
  .wa-float .ic{width:24px;height:24px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -179,14 +179,21 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy);backg
 .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease var(--d,0ms),transform .6s cubic-bezier(.22,.8,.24,1) var(--d,0ms)}
 .js .reveal.in{opacity:1;transform:none}
 
-/* live INR rate ticker — the track is out of flow so a wide rate list cannot widen the page */
-.fx-banner{background:var(--navy);color:#fff;position:relative;overflow:hidden;width:100%;max-width:100%;min-width:0;contain:inline-size;min-height:4.25rem;font-size:1.4rem;line-height:1.2}
+/* live INR rate ticker — clipped to the viewport so a resize cannot slide it off the bar */
+.fx-banner{background:var(--navy);color:#fff;position:relative;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;width:100%;max-width:100%;min-width:0;font-size:1.7rem;line-height:1}
 .fx-banner[hidden]{display:none}
-.fx-track{position:absolute;left:0;top:50%;display:flex;align-items:center;width:max-content;animation:fx-scroll 160s linear infinite;will-change:transform}
+.fx-track{justify-self:start;display:flex;align-items:center;width:max-content;min-width:max-content;padding:18px 0;animation:fx-scroll 220s linear infinite}
 .fx-banner:hover .fx-track{animation-play-state:paused}
-.fx-item{display:flex;align-items:center;gap:12px;flex:none;white-space:nowrap;margin-right:72px}
-.fx-item img{width:48px;height:32px;max-width:none;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
+.fx-probe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;animation:none;height:auto}
+.fx-item{display:flex;align-items:center;gap:14px;flex:none;white-space:nowrap;margin-right:88px}
+.fx-item img{width:60px;height:42px;max-width:none;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
 .fx-item b{font-weight:700}
 .fx-item .fx-rate{color:#ffd9d9;font-weight:600}
-@keyframes fx-scroll{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(-50%,-50%,0)}}
+@keyframes fx-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:620px){
+ .fx-banner{font-size:1.35rem}
+ .fx-track{padding:14px 0}
+ .fx-item{gap:10px;margin-right:56px}
+ .fx-item img{width:46px;height:32px}
+}
 @media(prefers-reduced-motion:reduce){.fx-track{animation:none}}

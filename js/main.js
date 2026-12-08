@@ -160,20 +160,20 @@
     if (!fxUnit || !fxBanner || !fxTrack) return;
     fxBanner.hidden = false;
     const probe = document.createElement("div");
-    probe.className = "fx-track";
-    probe.style.cssText = "position:absolute;visibility:hidden;animation:none;transform:none;pointer-events:none;left:0;top:0;height:auto;width:max-content;font-size:" + getComputedStyle(fxBanner).fontSize;
+    probe.className = "fx-track fx-probe";
     probe.innerHTML = fxUnit;
-    document.body.appendChild(probe);
+    fxBanner.appendChild(probe);
     const unitWidth = Math.max(probe.scrollWidth, 1);
     probe.remove();
     const need = Math.max(fxBanner.clientWidth || 0, document.documentElement.clientWidth || 0, 320);
     const copies = Math.min(8, Math.max(1, Math.ceil(need / unitWidth)));
-    if (copies === fxCopies && fxTrack.childElementCount) return;
-    fxCopies = copies;
-    const half = fxUnit.repeat(copies);
-    fxTrack.innerHTML = half + half;
-    const distance = Math.max(fxTrack.scrollWidth / 2, need);
-    fxTrack.style.animationDuration = Math.max(90, Math.round(distance / 28)) + "s";
+    if (copies !== fxCopies || !fxTrack.childElementCount) {
+      fxCopies = copies;
+      const half = fxUnit.repeat(copies);
+      fxTrack.innerHTML = half + half;
+    }
+    const distance = Math.max(unitWidth * copies, need);
+    fxTrack.style.animationDuration = Math.max(140, Math.round(distance / 22)) + "s";
   };
   let fxTimer;
   addEventListener("resize", () => {
@@ -182,7 +182,7 @@
   });
   const renderFx = (rates) => {
     const items = FX_CURRENCIES.filter(([code]) => rates[code]).map(([code, name, flag]) =>
-      `<span class="fx-item"><img src="https://flagcdn.com/w80/${flag}.png" alt="" width="48" height="32"><b>1 ${code}</b><span class="fx-rate">= ₹${fxFmt.format(1 / rates[code])}</span></span>`);
+      `<span class="fx-item"><img src="https://flagcdn.com/w80/${flag}.png" alt="" width="60" height="42"><b>1 ${code}</b><span class="fx-rate">= ₹${fxFmt.format(1 / rates[code])}</span></span>`);
     if (!items.length) return;
     fxUnit = items.join("");
     fxCopies = 0;
