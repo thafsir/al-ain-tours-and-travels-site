@@ -154,13 +154,39 @@
   const FX_CURRENCIES = [["USD", "United States", "us"], ["AED", "UAE", "ae"], ["SAR", "Saudi Arabia", "sa"], ["OMR", "Oman", "om"], ["QAR", "Qatar", "qa"], ["KWD", "Kuwait", "kw"], ["BHD", "Bahrain", "bh"], ["GBP", "United Kingdom", "gb"], ["EUR", "Eurozone", "eu"], ["SGD", "Singapore", "sg"], ["MYR", "Malaysia", "my"], ["AUD", "Australia", "au"], ["CAD", "Canada", "ca"], ["THB", "Thailand", "th"], ["LKR", "Sri Lanka", "lk"]];
   const fxBanner = $("#fx-banner"), fxTrack = $("#fx-track");
   const fxFmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  let fxUnit = "";
+  let fxCopies = 0;
+  const layoutFx = () => {
+    if (!fxUnit || !fxBanner || !fxTrack) return;
+    fxBanner.hidden = false;
+    const probe = document.createElement("div");
+    probe.className = "fx-track";
+    probe.style.cssText = "position:absolute;visibility:hidden;animation:none;transform:none;pointer-events:none;left:0;top:0;height:auto;width:max-content;font-size:" + getComputedStyle(fxBanner).fontSize;
+    probe.innerHTML = fxUnit;
+    document.body.appendChild(probe);
+    const unitWidth = Math.max(probe.scrollWidth, 1);
+    probe.remove();
+    const need = Math.max(fxBanner.clientWidth || 0, document.documentElement.clientWidth || 0, 320);
+    const copies = Math.min(8, Math.max(1, Math.ceil(need / unitWidth)));
+    if (copies === fxCopies && fxTrack.childElementCount) return;
+    fxCopies = copies;
+    const half = fxUnit.repeat(copies);
+    fxTrack.innerHTML = half + half;
+    const distance = Math.max(fxTrack.scrollWidth / 2, need);
+    fxTrack.style.animationDuration = Math.max(90, Math.round(distance / 28)) + "s";
+  };
+  let fxTimer;
+  addEventListener("resize", () => {
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(layoutFx, 150);
+  });
   const renderFx = (rates) => {
     const items = FX_CURRENCIES.filter(([code]) => rates[code]).map(([code, name, flag]) =>
-      `<span class="fx-item"><img src="https://flagcdn.com/w40/${flag}.png" alt="${name} flag" loading="lazy"><b>1 ${code}</b><span class="fx-rate">= ₹${fxFmt.format(1 / rates[code])}</span></span>`);
+      `<span class="fx-item"><img src="https://flagcdn.com/w80/${flag}.png" alt="" width="48" height="32"><b>1 ${code}</b><span class="fx-rate">= ₹${fxFmt.format(1 / rates[code])}</span></span>`);
     if (!items.length) return;
-    const row = items.join("");
-    fxTrack.innerHTML = row + row;
-    fxBanner.hidden = false;
+    fxUnit = items.join("");
+    fxCopies = 0;
+    layoutFx();
   };
   const loadFx = async () => {
     try {
