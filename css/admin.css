@@ -336,3 +336,20 @@ input[readonly]::placeholder,textarea[readonly]::placeholder{color:transparent}
   .cust .acts{grid-template-columns:1fr 1fr}
   .cust .acts .btn-danger-o{grid-column:1/-1}
 }
+
+/* ===== Overflow fix: keep every admin column inside the screen and let the page scroll if needed ===== */
+body.admin,html:has(body.admin){overflow-x:visible!important}
+.shell{grid-template-columns:minmax(0,1fr)!important}
+.shell>*,.content,.page,.side,.side-nav,.side-foot,.tablewrap,.grid,.stats,.toolbar,.page-head,.searchcard{min-width:0;max-width:100%}
+@media(max-width:860px){
+  .side{width:100%;max-width:100vw;overflow:hidden}
+  .side-nav{min-width:0;width:100%}
+  .side-foot{flex:none;max-width:100%;flex-wrap:nowrap}
+  .side-foot .btn{white-space:nowrap}
+}
+@media(max-width:390px){
+  .side-foot .btn-out:last-child{display:none}
+}
+@media(max-width:760px){
+  table[style]{min-width:0!important}
+}
