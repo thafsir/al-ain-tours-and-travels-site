@@ -353,3 +353,118 @@ body.admin,html:has(body.admin){overflow-x:visible!important}
 @media(max-width:760px){
   table[style]{min-width:0!important}
 }
+
+/* =====================================================================
+   MOBILE ADMIN (≤ 860px): app-style layout
+   - compact top bar (logo, name, logout)
+   - bottom tab bar for page navigation
+   - single column, everything width:100%, nothing wider than the screen
+   ===================================================================== */
+@media(max-width:860px){
+  html,body.admin{overflow-x:hidden!important;max-width:100%}
+  body.admin{background:var(--bg);padding:0}
+  .shell,.content,.page{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+  .shell{display:block!important;min-height:100dvh}
+
+  /* top bar */
+  .side{position:sticky!important;top:0;z-index:40;display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px;height:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:10px 14px!important;background:#14187a!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.7);overflow:visible!important;box-sizing:border-box}
+  .side-logo{padding:4px 8px!important;border-radius:12px!important;flex:none;box-shadow:none!important}
+  .side-logo img{height:36px!important;width:auto}
+  .side-logo:hover{transform:none}
+  .side-foot{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;min-width:0;flex:none}
+  .side-foot .me{display:flex!important;background:none;border:0;padding:0;gap:0}
+  .side-foot .me>div,.side-foot .me b,.side-foot .me small{display:none!important}
+  .side-foot .av{width:34px;height:34px;font-size:.9rem}
+  .side-foot [data-pw]{display:none!important}
+  .side-foot [data-logout]{width:auto!important;min-height:40px;padding:0 12px!important;border-radius:999px;font-size:.84rem;white-space:nowrap}
+  .side-foot [data-logout] .ic-b{width:1em;height:1em}
+
+  /* bottom tab bar */
+  .side-nav{position:fixed!important;left:0;right:0;bottom:0;z-index:50;display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;width:100%!important;max-width:100vw;padding:8px 8px calc(8px + env(safe-area-inset-bottom));margin:0;background:#fff;box-shadow:0 -12px 30px -16px rgba(13,16,80,.55);overflow:visible!important}
+  .side-nav a{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px 4px;border-radius:14px;background:none!important;color:var(--muted)!important;font-size:.72rem!important;font-weight:700;white-space:normal!important;text-align:center;line-height:1.15;box-shadow:none!important;transform:none!important;min-width:0}
+  .side-nav a .ic-b{width:22px;height:22px;stroke-width:2}
+  .side-nav a.on{color:var(--navy)!important;background:#eef0ff!important}
+  .side-nav a.on .ic-b{color:var(--red)}
+
+  /* page */
+  .page{padding:16px 14px calc(100px + env(safe-area-inset-bottom))!important;animation:none}
+  .page-head{display:block!important;margin-bottom:14px}
+  .page-head h1{font-size:1.5rem;line-height:1.2}
+  .page-head p{font-size:.9rem;margin-top:4px}
+  .page-head>div:first-child{width:100%}
+  .head-actions{display:flex!important;width:100%;margin-top:12px}
+  .head-actions .btn{width:100%!important;min-height:50px}
+
+  /* generic controls: full width, big targets, 16px text (no iOS zoom) */
+  .btn{min-height:48px;max-width:100%}
+  .admin input,.admin select,.admin textarea{width:100%!important;max-width:100%;min-height:50px;font-size:16px}
+  .field{width:100%;min-width:0}
+  .btn-icon{width:48px;height:48px}
+
+  /* stats: three equal tiles */
+  .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;width:100%}
+  .stat{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px;padding:12px!important;min-width:0}
+  .stat-ic{width:34px;height:34px;border-radius:11px}
+  .stat b{font-size:1.3rem}
+  .stat span{font-size:.76rem}
+
+  /* tabs */
+  .toolbar{display:block!important;width:100%;margin-bottom:12px}
+  .seg{display:flex!important;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:16px}
+  .seg::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;min-height:44px;padding:0 14px;font-size:.88rem}
+
+  /* lists -> cards */
+  .tablewrap{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;width:100%}
+  table,table[style]{min-width:0!important;width:100%!important;display:block}
+  thead{display:none}
+  tbody{display:block;width:100%}
+  tbody tr{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 14px;margin:0 0 10px;box-shadow:var(--sh-sm)}
+  tr.unread{border-left:4px solid var(--red)}
+  td{display:flex!important;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;border:0!important;padding:8px 0!important;text-align:right;font-size:.92rem}
+  td::before{content:attr(data-label);font:700 .66rem var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;flex:none;padding-top:3px}
+  td:not([data-label])::before{content:none}
+  td:not([data-label]){display:block!important;text-align:center}
+  td .sm{text-align:right}
+  td[data-label="Action"]{justify-content:flex-end}
+  td[data-label="Action"] .eye{width:48px;height:48px}
+  .msg{max-width:none;word-break:break-word}
+  .empty-state{padding:30px 16px}
+
+  /* customers */
+  .searchcard{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px;padding:14px;margin-bottom:14px;width:100%;box-sizing:border-box}
+  .searchcard .field{margin:0;flex:none;width:100%}
+  .searchcard .btn{width:100%}
+  .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px;width:100%}
+  .cust{width:100%;box-sizing:border-box;padding:16px;border-radius:18px}
+  .cust .acts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .cust .acts .btn{width:100%;min-height:46px;flex:none}
+  .cust .acts .btn-danger-o{grid-column:1/-1}
+  .kv{grid-template-columns:auto minmax(0,1fr);overflow-wrap:anywhere}
+
+  /* dialogs -> bottom sheets */
+  dialog{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;margin:0!important;width:100%!important;max-width:100%!important;max-height:90dvh!important;border-radius:24px 24px 0 0!important;overflow:hidden}
+  dialog form{max-height:90dvh}
+  .dlg-head{padding:26px 18px 14px}
+  .dlg-body{padding:14px 18px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .dlg-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  .dlg-foot .btn{width:100%;min-width:0;min-height:50px}
+  .dlg-foot #b-del{grid-column:1/-1}
+  .two{grid-template-columns:minmax(0,1fr)!important;gap:0}
+  .opts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px}
+  .opt{min-height:56px;padding:10px;font-size:.84rem;min-width:0}
+  .sumcard{min-width:0}
+  .toast{left:12px!important;right:12px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;max-width:none!important}
+
+  /* login & session screens */
+  .login{display:block!important;min-height:100dvh;width:100%}
+  .login-brand{padding:24px 20px!important;min-height:0}
+  .login-panel{padding:22px 18px 40px!important;display:block!important}
+  .login-card{width:100%!important}
+}
+@media(max-width:360px){
+  .stats{gap:6px}
+  .stat b{font-size:1.1rem}
+  .opts{grid-template-columns:minmax(0,1fr)!important}
+  .side-foot [data-logout]{padding:0 10px!important}
+}
