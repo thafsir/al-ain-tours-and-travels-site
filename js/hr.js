@@ -26,7 +26,7 @@
     globe: P('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
   };
   const STATUSES = ["Present", "Half day", "Absent", "Leave", "Holiday", "Week off"];
-  const TONE = { Present: "ok", "Half day": "warn", Absent: "bad", Leave: "info", Holiday: "violet", "Week off": "grey" };
+  const TONE = { Present: "hr-ok", "Half day": "hr-warn", Absent: "hr-bad", Leave: "hr-info", Holiday: "hr-violet", "Week off": "hr-grey" };
   const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
   const ymd = (d) => d.toISOString().slice(0, 10);
   const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
@@ -157,7 +157,7 @@
             <td data-label="Name"><span class="nm">${esc(r.p.display_name)}</span><span class="sm">${esc(ROLE[r.p.role] || r.p.role)}${r.p.manager_name ? " · " + esc(r.p.manager_name) : ""}</span></td>
             <td data-label="Present">${r.vals.Present}</td><td data-label="Half">${r.vals["Half day"]}</td><td data-label="Absent">${r.vals.Absent}</td><td data-label="Leave">${r.vals.Leave}</td>
             <td data-label="Holiday / Off">${r.vals.Holiday + r.vals["Week off"]}</td>
-            <td data-label="Attendance">${r.pct === null ? '<span class="muted">-</span>' : `<span class="pct ${r.pct >= 90 ? "ok" : r.pct >= 75 ? "warn" : "bad"}">${r.pct}%</span>`}</td></tr>`).join("") : `<tr><td colspan="7"><div class="empty-state"><b>No people to show</b></div></td></tr>`}</tbody></table></div>`;
+            <td data-label="Attendance">${r.pct === null ? '<span class="muted">-</span>' : `<span class="pct ${r.pct >= 90 ? "hr-ok" : r.pct >= 75 ? "hr-warn" : "hr-bad"}">${r.pct}%</span>`}</td></tr>`).join("") : `<tr><td colspan="7"><div class="empty-state"><b>No people to show</b></div></td></tr>`}</tbody></table></div>`;
         $("#m-prev").addEventListener("click", () => shiftMonth(-1));
         $("#m-next").addEventListener("click", () => shiftMonth(1));
         $("#m-pick").addEventListener("change", (e) => { if (e.target.value) { st.date = e.target.value + "-01"; if (st.date > today) st.date = today; loadMonth().then(render); } });
