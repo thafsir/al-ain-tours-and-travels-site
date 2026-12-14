@@ -60,6 +60,7 @@
     { href: "../staff/", label: "Staff", icon: "shield", roles: ["admin", "manager"], id: "staff" },
     { href: "../attendance/", label: "Attendance", icon: "calendar", roles: ["admin", "manager", "staff"], id: "attendance" },
     { href: "../salary/", label: "Salary", icon: "wallet", roles: ["admin"], id: "salary" },
+    { href: "../payslips/", label: "Payslips", icon: "wallet", roles: ["admin", "manager", "staff"], id: "payslips" },
     { href: "../activity/", label: "Activity", icon: "list", roles: ["admin"], id: "activity" },
   ];
   const ROLE = { admin: "Admin", manager: "Manager", staff: "Staff" };
@@ -195,115 +196,234 @@
     init();
   }
 
-  /* ============ SALARY (admin) ============ */
+  /* ============ PAY & PAYSLIPS ============ */
+  const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dShort = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const cycleText = (ps, pe) => `${dShort(ps)} to ${dShort(pe)}`;
+  const monthOfIso = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+
+  /* Payslip document (Karnataka government-style structure). Self-contained HTML: download it or print to PDF. */
+  function payslipDoc(p) {
+    const snap = p.snapshot || {}, cfg = snap.cfg || {};
+    const earnings = [["Basic pay", snap.basic], ["Dearness allowance (DA)", snap.da], ["House rent allowance (HRA)", snap.hra], ["Special allowance", snap.special]];
+    const deductions = [];
+    if (Number(snap.leave_deduction) > 0) deductions.push([`Leave beyond allowance (${snap.over} day(s))`, snap.leave_deduction]);
+    deductions.push([`NPS / PF employee contribution (${cfg.nps_pct || 10}% of Basic + DA)`, snap.nps]);
+    deductions.push(["Professional tax (Karnataka)", snap.pt]);
+    const row = ([a, b]) => `<tr><td>${esc(a)}</td><td class="r">${inr(b)}</td></tr>`;
+    const totalEarn = earnings.reduce((a, x) => a + Number(x[1] || 0), 0);
+    const totalDed = deductions.reduce((a, x) => a + Number(x[1] || 0), 0);
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Payslip ${esc(p.display_name)} ${esc(p.cycle_end)}</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;color:#161a3a;margin:0;padding:28px;background:#fff}.wrap{max-width:760px;margin:auto;border:1px solid #d9deef;border-radius:10px;padding:26px}
+h1{font-size:20px;margin:0 0 2px;color:#14187a}.sub{color:#5a607f;font-size:13px}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #14187a;padding-bottom:14px;margin-bottom:16px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px;margin-bottom:18px}.meta b{color:#5a607f;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;background:#f1f3fb;padding:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5a607f}
+td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:nowrap}.tot td{font-weight:700;border-top:2px solid #161a3a}
+.net{margin-top:18px;background:#14187a;color:#fff;border-radius:10px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}.net b{font-size:22px}
+.note{font-size:11px;color:#5a607f;margin-top:14px;line-height:1.5}@media print{body{padding:0}.wrap{border:0}}</style></head><body><div class="wrap">
+<div class="head"><div><h1>Al Ain Tours &amp; Travels</h1><div class="sub">Baby Complex, opposite NSB School, Deralakatte, Mangalore 575018</div></div><div style="text-align:right"><b>PAYSLIP</b><div class="sub">${esc(monthOfIso(p.cycle_end))}</div></div></div>
+<div class="meta"><div><b>Employee</b> ${esc(p.display_name)}</div><div><b>Designation</b> ${esc(ROLE[p.role] || p.role)}</div>
+<div><b>Pay period</b> ${esc(cycleText(p.period_start, p.period_end))}</div><div><b>Paid on</b> ${esc(dShort(String(p.paid_at).slice(0, 10)))}</div>
+<div><b>Gross salary (monthly)</b> ${inr(snap.gross)}</div><div><b>Paid days</b> ${esc(snap.days)} days in period, ${esc(snap.used)} leave day(s) used of ${esc(snap.quota)} allowed</div></div>
+<table><thead><tr><th>Earnings</th><th class="r">Amount</th></tr></thead><tbody>${earnings.map(row).join("")}<tr class="tot"><td>Total earnings</td><td class="r">${inr(totalEarn)}</td></tr></tbody></table>
+<table style="margin-top:14px"><thead><tr><th>Deductions</th><th class="r">Amount</th></tr></thead><tbody>${deductions.map(row).join("")}<tr class="tot"><td>Total deductions</td><td class="r">${inr(totalDed)}</td></tr></tbody></table>
+<div class="net"><span>Net pay</span><b>${inr(p.net_pay)}</b></div>
+<div class="note">Paid by ${esc(p.paid_by_name || "Al Ain Tours & Travels")}. Components follow the Karnataka government pay pattern (Basic, DA, HRA, special allowance; NPS/PF on Basic + DA; Karnataka professional tax). This is a computer-generated payslip. Rates are set in the admin pay settings.</div>
+</div></body></html>`;
+  }
+  function downloadPayslip(p) {
+    const blob = new Blob([payslipDoc(p)], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `payslip-${String(p.display_name).replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${String(p.cycle_end).slice(0, 7)}.html`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function printPayslip(p) {
+    const w = window.open("", "_blank");
+    if (!w) return toast("Allow pop-ups to print the payslip", true);
+    w.document.open(); w.document.write(payslipDoc(p) + "<script>window.onload=function(){setTimeout(function(){window.print()},200)}<\/script>"); w.document.close();
+  }
+  function viewPayslip(p) {
+    const dlg = $("#pdlg"); if (!dlg) return;
+    $("#p-title").textContent = p.display_name; $("#p-sub").textContent = `Pay period ${cycleText(p.period_start, p.period_end)} · Net ${inr(p.net_pay)}`;
+    $("#p-frame").srcdoc = payslipDoc(p);
+    $("#p-dl").onclick = () => downloadPayslip(p); $("#p-pr").onclick = () => printPayslip(p);
+    dlg.showModal();
+  }
+  const PAYSLIP_DLG = `<dialog id="pdlg" aria-labelledby="p-title" class="wide"><div class="dlg-head"><span class="dlg-ic"><i>${ICON.wallet}</i></span><div class="dlg-title"><h2 id="p-title">Payslip</h2><p id="p-sub"></p></div><button class="x" id="p-x" type="button" aria-label="Close">${ICON.close}</button></div>
+    <div class="dlg-body pslip-body"><iframe id="p-frame" title="Payslip" class="pslip-frame"></iframe></div>
+    <div class="dlg-foot"><button class="btn btn-out" id="p-close" type="button">Close</button><button class="btn btn-ghost" id="p-pr" type="button">Print / Save as PDF</button><button class="btn btn-navy" id="p-dl" type="button">${ICON.check}Download payslip</button></div></dialog>`;
+  const wireDialog = (id, closeIds) => { const d = $(id); closeIds.forEach((c) => { const b = $(c); if (b) b.addEventListener("click", () => closeDlg(d)); }); return d; };
+
+  /* ---- Salary & pay (admin) ---- */
   async function salaryPage() {
     const s = await guard("salary", ["admin"]); if (!s) return;
     const app = $("#app");
-    const st = { month: monthStart(todayIST()), rows: [], busy: false };
+    const st = { month: monthStart(todayIST()), data: null, cfg: null, busy: false };
     app.innerHTML = `
-      <div class="page-head"><div><h1>Salary</h1><p>Set monthly salaries and revisions. Days are paid as Present unless attendance was changed. Estimate only.</p></div></div>
-      <div class="hr-datebar"><button class="btn-icon" id="s-prev" type="button" aria-label="Previous month">${ICON.left}</button>
-        <label class="hr-date"><span id="s-label"></span><input type="month" id="s-pick" aria-label="Choose month"></label>
-        <button class="btn-icon" id="s-next" type="button" aria-label="Next month">${ICON.right}</button></div>
+      <div class="page-head"><div><h1>Salary &amp; pay</h1><p>Pay each person's salary inside the pay window. Payslips are stored once paid.</p></div>
+        <div class="head-actions"><button class="btn btn-ghost" id="s-settings" type="button">${ICON.edit}Pay settings</button></div></div>
+      <div class="hr-datebar"><button class="btn-icon" id="s-prev" type="button" aria-label="Previous cycle">${ICON.left}</button>
+        <label class="hr-date"><span id="s-label"></span><input type="month" id="s-pick" aria-label="Choose pay month"></label>
+        <button class="btn-icon" id="s-next" type="button" aria-label="Next cycle">${ICON.right}</button></div>
+      <div id="s-window" class="hr-window"></div>
       <div class="hr-kpis" id="kpis"></div>
-      <div class="tablewrap"><table><thead><tr><th>Employee</th><th>Monthly salary</th><th>Effective from</th><th>Leave allowance</th><th>Leave used</th><th>Deduction</th><th>Estimated pay</th><th>Actions</th></tr></thead><tbody id="sal-rows"></tbody></table></div>
-      <dialog id="rdlg" aria-labelledby="rd-title"><form id="rform" novalidate>
-        <div class="dlg-head"><span class="dlg-ic"><i>${ICON.edit}</i></span><div class="dlg-title"><h2 id="rd-title">Revise salary</h2><p id="rd-sub"></p></div><button class="x" id="rd-x" type="button" aria-label="Close">${ICON.close}</button></div>
-        <div class="dlg-body">
-          <div class="two">
-            <div class="field"><label for="r-amount">New monthly salary (₹)</label><input id="r-amount" type="number" min="0" step="100" inputmode="decimal" required><small class="err" id="r-amount-err"></small></div>
-            <div class="field"><label for="r-date">Effective from</label><input id="r-date" type="date" required><small class="err" id="r-date-err"></small></div>
-          </div>
-          <div class="field"><label for="r-reason">Reason <em>(optional)</em></label><textarea id="r-reason" rows="3" maxlength="300" placeholder="e.g. Annual revision, promotion"></textarea></div>
-          <p class="alert" id="r-err" role="alert" hidden></p>
-        </div>
-        <div class="dlg-foot"><button class="btn btn-out" id="r-cancel" type="button">Cancel</button><button class="btn btn-navy" id="r-save" type="submit"><span class="label">Save revision</span></button></div>
-      </form></dialog>
-      <dialog id="qdlg" class="small" aria-labelledby="q-title"><form id="qform" novalidate><div class="dlg-head"><span class="dlg-ic"><i>${ICON.calendar}</i></span><div class="dlg-title"><h2 id="q-title">Paid leave allowance</h2><p id="q-sub"></p></div><button class="x" id="q-x" type="button" aria-label="Close">${ICON.close}</button></div>
-        <div class="dlg-body"><div class="field"><label for="q-amount">Paid leave days per month</label><input id="q-amount" type="number" min="0" max="31" step="0.5" inputmode="decimal"></div>
-        <p class="muted" style="margin:0 0 8px">Leave beyond this allowance is deducted from salary. Half day uses 0.5 day.</p><p class="alert" id="q-err" role="alert" hidden></p></div>
-        <div class="dlg-foot"><button class="btn btn-out" id="q-cancel" type="button">Cancel</button><button class="btn btn-navy" type="submit">Save allowance</button></div></form></dialog>
+      <div class="tablewrap"><table><thead><tr><th>Employee</th><th>Gross</th><th>Leave deduction</th><th>Net pay</th><th>Status</th><th>Action</th></tr></thead><tbody id="sal-rows"></tbody></table></div>
+      <dialog id="cdlg" class="small" aria-labelledby="c-title"><div class="dlg-head"><span class="dlg-ic"><i>${ICON.wallet}</i></span><div class="dlg-title"><h2 id="c-title">Confirm payment</h2><p id="c-sub"></p></div><button class="x" id="c-x" type="button" aria-label="Close">${ICON.close}</button></div>
+        <div class="dlg-body"><p id="c-body" style="margin:0"></p><p class="alert" id="c-err" role="alert" hidden></p></div>
+        <div class="dlg-foot"><button class="btn btn-out" id="c-cancel" type="button">Cancel</button><button class="btn btn-red" id="c-ok" type="button"><span class="label">Confirm and pay</span></button></div></dialog>
+      <dialog id="setdlg" aria-labelledby="set-title"><form id="setform" novalidate><div class="dlg-head"><span class="dlg-ic"><i>${ICON.edit}</i></span><div class="dlg-title"><h2 id="set-title">Pay settings</h2><p>Pay window and salary structure. Applies to future payments.</p></div><button class="x" id="set-x" type="button" aria-label="Close">${ICON.close}</button></div>
+        <div class="dlg-body"><div class="fsec"><h4>Pay window</h4><div class="two">
+          <div class="field"><label for="g-cycle">Cycle ends on day</label><input id="g-cycle" type="number" min="1" max="28"></div>
+          <div class="field"><label for="g-open">Pay window opens on day</label><input id="g-open" type="number" min="1" max="31"></div>
+          <div class="field"><label for="g-close">Pay window closes on day</label><input id="g-close" type="number" min="1" max="31"></div></div></div>
+          <div class="fsec"><h4>Salary structure (% of earned salary)</h4><div class="two">
+          <div class="field"><label for="g-basic">Basic pay %</label><input id="g-basic" type="number" min="0" max="100" step="0.5"></div>
+          <div class="field"><label for="g-da">Dearness allowance %</label><input id="g-da" type="number" min="0" max="100" step="0.5"></div>
+          <div class="field"><label for="g-hra">HRA %</label><input id="g-hra" type="number" min="0" max="100" step="0.5"></div>
+          <div class="field"><label for="g-nps">NPS / PF on Basic + DA %</label><input id="g-nps" type="number" min="0" max="100" step="0.5"></div></div></div>
+          <div class="fsec"><h4>Professional tax (Karnataka slab)</h4><div class="two">
+          <div class="field"><label for="g-ptnil">Nil up to (₹)</label><input id="g-ptnil" type="number" min="0"></div>
+          <div class="field"><label for="g-ptmid">Middle slab up to (₹)</label><input id="g-ptmid" type="number" min="0"></div>
+          <div class="field"><label for="g-ptmidv">Middle slab tax (₹)</label><input id="g-ptmidv" type="number" min="0"></div>
+          <div class="field"><label for="g-pthigh">Above slab tax (₹)</label><input id="g-pthigh" type="number" min="0"></div></div></div>
+          <p class="alert" id="set-err" role="alert" hidden></p></div>
+        <div class="dlg-foot"><button class="btn btn-out" id="set-cancel" type="button">Cancel</button><button class="btn btn-navy" id="set-save" type="submit"><span class="label">Save settings</span></button></div></form></dialog>
       <dialog id="hdlg" aria-labelledby="hd-title"><div class="dlg-head"><span class="dlg-ic"><i>${ICON.history}</i></span><div class="dlg-title"><h2 id="hd-title">Salary history</h2><p id="hd-sub"></p></div><button class="x" id="hd-x" type="button" aria-label="Close">${ICON.close}</button></div>
-        <div class="dlg-body" id="hd-body"></div><div class="dlg-foot"><button class="btn btn-out" id="hd-close" type="button">Close</button></div></dialog>`;
-    const [y, m] = st.month.split("-").map(Number);
-    $("#s-label").textContent = monthLabel(st.month); $("#s-pick").value = st.month.slice(0, 7);
+        <div class="dlg-body" id="hd-body"></div><div class="dlg-foot"><button class="btn btn-out" id="hd-close" type="button">Close</button></div></dialog>
+      ${PAYSLIP_DLG}`;
+    $("#s-pick").value = st.month.slice(0, 7);
     $("#s-prev").addEventListener("click", () => { st.month = addMonths(st.month, -1); load(); });
     $("#s-next").addEventListener("click", () => { const n = addMonths(st.month, 1); if (n <= monthStart(todayIST())) { st.month = n; load(); } });
     $("#s-pick").addEventListener("change", (e) => { if (e.target.value) { st.month = e.target.value + "-01"; load(); } });
+    wireDialog("#pdlg", ["#p-x", "#p-close"]);
+    $("#p-x").addEventListener("click", () => closeDlg($("#pdlg"))); $("#p-close").addEventListener("click", () => closeDlg($("#pdlg")));
 
     async function load() {
       $("#s-label").textContent = monthLabel(st.month); $("#s-pick").value = st.month.slice(0, 7);
       $("#s-next").disabled = st.month >= monthStart(todayIST());
-      $("#sal-rows").innerHTML = Array.from({ length: 4 }, () => `<tr><td><span class="sk"></span></td><td><span class="sk w60"></span></td><td><span class="sk"></span></td><td><span class="sk w40"></span></td><td><span class="sk"></span></td><td><span class="sk"></span></td></tr>`).join("");
-      try { st.rows = await call("salary_summary", { p_month: st.month }); render(); }
-      catch (e) { $("#sal-rows").innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="es-ic">${ICON.alert}</span><b>Could not load salaries</b><span>Please refresh the page.</span></div></td></tr>`; }
+      $("#sal-rows").innerHTML = Array.from({ length: 3 }, () => `<tr><td><span class="sk"></span></td><td><span class="sk w60"></span></td><td><span class="sk"></span></td><td><span class="sk w40"></span></td><td><span class="sk"></span></td><td><span class="sk"></span></td></tr>`).join("");
+      try { st.data = await call("payroll_preview", { p_month: st.month }); render(); }
+      catch (e) { $("#sal-rows").innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="es-ic">${ICON.alert}</span><b>Could not load pay</b><span>Please refresh the page.</span></div></td></tr>`; }
     }
-    function pay(r) { return r.monthly_salary == null ? null : Number(r.net_pay); }
     function render() {
-      const total = st.rows.reduce((a, r) => a + (pay(r) || 0), 0);
-      const notSet = st.rows.filter((r) => r.monthly_salary == null).length;
-      const revised = st.rows.filter((r) => r.effective_from && r.effective_from.slice(0, 7) === st.month.slice(0, 7)).length;
-      $("#kpis").innerHTML = `<div class="hr-kpi"><span>Employees</span><b>${st.rows.length}</b></div><div class="hr-kpi"><span>Estimated payroll</span><b>${money(total)}</b></div><div class="hr-kpi ${notSet ? "warn" : ""}"><span>Salary not set</span><b>${notSet}</b></div><div class="hr-kpi"><span>Revised this month</span><b>${revised}</b></div>`;
-      $("#sal-rows").innerHTML = st.rows.length ? st.rows.map((r, i) => `<tr>
-        <td data-label="Employee"><span class="nm">${esc(r.display_name)}</span><span class="sm">${esc(ROLE[r.role] || r.role)}</span></td>
-        <td data-label="Monthly salary">${r.monthly_salary == null ? '<span class="pill Off">Not set</span>' : `<b>${money(r.monthly_salary)}</b>`}</td>
-        <td data-label="Effective from">${r.effective_from ? esc(new Date(r.effective_from + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })) : '<span class="muted">-</span>'}</td>
-        <td data-label="Leave allowance">${Number(r.quota || 0)} day(s)</td>
-        <td data-label="Leave used">${Number(r.used || 0)} day(s)${Number(r.over_units) > 0 ? ` <span class="pill Unread">${Number(r.over_units)} over</span>` : ""}</td>
-        <td data-label="Deduction">${Number(r.deduction) > 0 ? `<span class="neg">-${money(r.deduction)}</span>` : '<span class="muted">None</span>'}</td>
-        <td data-label="Estimated pay"><b>${pay(r) == null ? '<span class="muted">-</span>' : money(pay(r))}</b></td>
-        <td data-label="Actions" class="hr-acts"><button class="btn btn-sm btn-navy" data-rev="${i}" type="button">${ICON.edit}Revise</button><button class="btn btn-sm btn-ghost" data-quo="${i}" type="button">Leave allowance</button><button class="btn btn-sm btn-ghost" data-his="${i}" type="button">${ICON.history}History</button></td></tr>`).join("")
-        : `<tr><td colspan="6"><div class="empty-state"><span class="es-ic">${ICON.wallet}</span><b>No employees yet</b><span>Add staff from the Staff page first.</span></div></td></tr>`;
+      const d = st.data, rows = d.rows || [];
+      const ps = d.period_start, pe = d.period_end;
+      $("#s-window").innerHTML = `<div class="hr-cycle"><span>Pay cycle</span><b>${esc(cycleText(ps, pe))}</b></div>
+        <div class="hr-cycle ${d.window_open ? "open" : "closed"}"><span>${d.window_open ? "Pay window is open" : "Pay window closed"}</span><b>${d.window_open ? "You can pay now" : "Opens again next cycle"}</b></div>`;
+      const net = rows.reduce((a, r) => a + (r.calc ? Number(r.calc.net) : 0), 0);
+      const paid = rows.filter((r) => r.paid).length, pending = rows.filter((r) => !r.paid && r.calc).length, notSet = rows.filter((r) => !r.calc).length;
+      $("#kpis").innerHTML = `<div class="hr-kpi"><span>Employees</span><b>${rows.length}</b></div><div class="hr-kpi"><span>Net payroll</span><b>${inr(net)}</b></div><div class="hr-kpi"><span>Paid</span><b>${paid}</b></div><div class="hr-kpi ${pending ? "warn" : ""}"><span>${notSet ? "Salary not set: " + notSet : "Pending"}</span><b>${pending}</b></div>`;
+      $("#sal-rows").innerHTML = rows.length ? rows.map((r, i) => {
+        const c = r.calc;
+        const status = r.paid ? '<span class="pill Read">Paid</span>' : !c ? '<span class="pill Off">Salary not set</span>' : '<span class="pill New">Pending</span>';
+        let action = "";
+        if (r.paid) action = `<button class="btn btn-sm btn-navy" data-slip="${i}" type="button">${ICON.wallet}Payslip</button>`;
+        else if (c && d.window_open) action = `<button class="btn btn-sm btn-red" data-pay="${i}" type="button">Pay</button>`;
+        else if (c) action = `<span class="muted">Pay after ${esc(d.window_open ? "" : "window opens")}</span>`;
+        action += `<button class="btn btn-sm btn-ghost" data-his="${i}" type="button">${ICON.history}History</button>`;
+        return `<tr>
+          <td data-label="Employee"><span class="nm">${esc(r.display_name)}</span><span class="sm">${esc(ROLE[r.role] || r.role)}</span></td>
+          <td data-label="Gross">${c ? inr(c.gross) : '<span class="muted">-</span>'}</td>
+          <td data-label="Leave deduction">${c && Number(c.leave_deduction) > 0 ? `<span class="neg">-${inr(c.leave_deduction)}</span><span class="sm">${c.over} day(s) over allowance</span>` : '<span class="muted">None</span>'}</td>
+          <td data-label="Net pay"><b>${c ? inr(r.paid ? r.net_pay : c.net) : '<span class="muted">-</span>'}</b></td>
+          <td data-label="Status">${status}</td>
+          <td data-label="Action" class="hr-acts">${action}</td></tr>`;
+      }).join("") : `<tr><td colspan="6"><div class="empty-state"><span class="es-ic">${ICON.wallet}</span><b>No employees yet</b><span>Add staff with a salary first.</span></div></td></tr>`;
     }
     $("#sal-rows").addEventListener("click", (e) => {
-      const rv = e.target.closest("[data-rev]"), hs = e.target.closest("[data-his]"), qo = e.target.closest("[data-quo]");
-      if (rv) openRevise(st.rows[+rv.dataset.rev]); if (hs) openHistory(st.rows[+hs.dataset.his]); if (qo) openQuota(st.rows[+qo.dataset.quo]);
+      const p = e.target.closest("[data-pay]"), sl = e.target.closest("[data-slip]"), hs = e.target.closest("[data-his]");
+      if (p) return askPay(st.data.rows[+p.dataset.pay]);
+      if (sl) return openSlip(st.data.rows[+sl.dataset.slip]);
+      if (hs) return openHistory(st.data.rows[+hs.dataset.his]);
     });
-    const rd = $("#rdlg"), rf = $("#rform"); let cur = null;
-    function openRevise(r) {
-      cur = r; rf.reset(); $("#r-err").hidden = true; $("#r-amount-err").textContent = ""; $("#r-date-err").textContent = "";
-      $("#rd-sub").textContent = `${r.display_name} · current ${r.monthly_salary == null ? "not set" : money(r.monthly_salary)}`;
-      const nm = addMonths(st.month, 1); $("#r-date").value = nm; $("#r-date").min = st.month; $("#r-amount").value = r.monthly_salary ?? "";
-      rd.showModal(); $("#r-amount").focus();
+    async function openSlip(r) {
+      try {
+        const list = await call("payslip_history");
+        const p = list.find((x) => x.staff_id === r.staff_id && String(x.cycle_end) === String(st.data.cycle_end));
+        if (p) viewPayslip(p); else toast("Payslip not found", true);
+      } catch (_) { toast("Could not open the payslip", true); }
     }
-    $("#rd-x").addEventListener("click", () => closeDlg(rd)); $("#r-cancel").addEventListener("click", () => closeDlg(rd));
-    rf.addEventListener("submit", async (e) => {
-      e.preventDefault(); if (st.busy || !cur) return;
-      const amt = Number($("#r-amount").value), date = $("#r-date").value;
-      $("#r-amount-err").textContent = ""; $("#r-date-err").textContent = "";
-      if (!$("#r-amount").value || !(amt >= 0)) { $("#r-amount-err").textContent = "Enter the monthly salary."; return; }
-      if (!date) { $("#r-date-err").textContent = "Choose the date this starts."; return; }
-      st.busy = true; $("#r-save").disabled = true;
-      try { await call("salary_revise", { p_staff: cur.staff_id, p_amount: amt, p_effective: date, p_reason: $("#r-reason").value.trim() }); closeDlg(rd); toast("Salary revision saved"); load(); }
-      catch (err) { if (!err.unauthorized) { $("#r-err").textContent = err.forbidden ? "Only admins can revise salaries." : "Could not save the revision. Please try again."; $("#r-err").hidden = false; } }
-      st.busy = false; $("#r-save").disabled = false;
+    const cdlg = $("#cdlg"); let pendingPay = null;
+    function askPay(r) {
+      pendingPay = r;
+      $("#c-sub").textContent = `${r.display_name} · ${cycleText(st.data.period_start, st.data.period_end)}`;
+      $("#c-body").innerHTML = `Pay <b>${inr(r.calc.net)}</b> net. After payment the payslip is saved and cannot be changed.`;
+      $("#c-err").hidden = true; cdlg.showModal();
+    }
+    $("#c-x").addEventListener("click", () => closeDlg(cdlg)); $("#c-cancel").addEventListener("click", () => closeDlg(cdlg));
+    $("#c-ok").addEventListener("click", async () => {
+      if (!pendingPay || st.busy) return; st.busy = true; $("#c-ok").disabled = true;
+      try { await call("payroll_pay", { p_staff: pendingPay.staff_id, p_month: st.month }); closeDlg(cdlg); toast(`Paid ${pendingPay.display_name}`); load(); }
+      catch (err) { if (!err.unauthorized) { $("#c-err").textContent = /window_closed/.test(err.message) ? "The pay window is closed." : /already_paid/.test(err.message) ? "This person is already paid for this cycle." : /salary_not_set/.test(err.message) ? "Set a salary for this person first." : "Could not pay. Please try again."; $("#c-err").hidden = false; } }
+      st.busy = false; $("#c-ok").disabled = false;
     });
+    // Pay settings
+    const sd = $("#setdlg"), sf = $("#setform");
+    $("#s-settings").addEventListener("click", async () => {
+      try { st.cfg = await call("payroll_settings_get"); } catch (_) { return toast("Could not load settings", true); }
+      const c = st.cfg;
+      $("#g-cycle").value = c.cycle_day; $("#g-open").value = c.open_day; $("#g-close").value = c.close_day;
+      $("#g-basic").value = c.basic_pct; $("#g-da").value = c.da_pct; $("#g-hra").value = c.hra_pct; $("#g-nps").value = c.nps_pct;
+      $("#g-ptnil").value = c.pt_nil_upto; $("#g-ptmid").value = c.pt_mid_upto; $("#g-ptmidv").value = c.pt_mid; $("#g-pthigh").value = c.pt_high;
+      $("#set-err").hidden = true; sd.showModal();
+    });
+    $("#set-x").addEventListener("click", () => closeDlg(sd)); $("#set-cancel").addEventListener("click", () => closeDlg(sd));
+    sf.addEventListener("submit", async (e) => {
+      e.preventDefault(); const n = (id) => Number($(id).value);
+      const cfg = { cycle_day: n("#g-cycle"), open_day: n("#g-open"), close_day: n("#g-close"), basic_pct: n("#g-basic"), da_pct: n("#g-da"), hra_pct: n("#g-hra"), nps_pct: n("#g-nps"), pt_nil_upto: n("#g-ptnil"), pt_mid_upto: n("#g-ptmid"), pt_mid: n("#g-ptmidv"), pt_high: n("#g-pthigh") };
+      if (Object.values(cfg).some((v) => Number.isNaN(v))) { $("#set-err").textContent = "Fill in every field."; $("#set-err").hidden = false; return; }
+      try { await call("payroll_settings_set", { p_cfg: cfg }); closeDlg(sd); toast("Pay settings saved"); load(); }
+      catch (err) { if (!err.unauthorized) { $("#set-err").textContent = /invalid_window/.test(err.message) ? "Check the pay window days (open must be on or before close, cycle day 1 to 28)." : /invalid_split/.test(err.message) ? "Basic, DA and HRA together cannot exceed 100%." : "Could not save. Please try again."; $("#set-err").hidden = false; } }
+    });
+    // Salary history (read-only). Revisions are set on the Staff page.
     const hd = $("#hdlg");
     async function openHistory(r) {
       $("#hd-sub").textContent = r.display_name; $("#hd-body").innerHTML = `<div class="hr-loading"><span class="sk"></span><span class="sk w60"></span></div>`; hd.showModal();
       try {
         const rows = await call("salary_history", { p_staff: r.staff_id });
-        $("#hd-body").innerHTML = rows.length ? `<ol class="hr-timeline">${rows.map((h) => `<li><div><b>${money(h.monthly_salary)}</b><span>from ${esc(new Date(h.effective_from + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }))}</span></div><p>${h.reason ? esc(h.reason) : '<span class="muted">No reason given</span>'}</p><small>Set by ${esc(h.set_by_name || "admin")} on ${esc(new Date(h.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }))}</small></li>`).join("")}</ol>` : `<div class="empty-state"><span class="es-ic">${ICON.history}</span><b>No revisions yet</b><span>Set a salary to start the history.</span></div>`;
+        $("#hd-body").innerHTML = rows.length ? `<ol class="hr-timeline">${rows.map((h) => `<li><div><b>${inr(h.monthly_salary)}</b><span>from ${esc(dShort(h.effective_from))}</span></div><p>${h.reason ? esc(h.reason) : '<span class="muted">No reason given</span>'}</p><small>Set by ${esc(h.set_by_name || "admin")}</small></li>`).join("")}</ol>` : `<div class="empty-state"><b>No revisions yet</b></div>`;
       } catch (_) { $("#hd-body").innerHTML = `<p class="alert">Could not load the history.</p>`; }
     }
     $("#hd-x").addEventListener("click", () => closeDlg(hd)); $("#hd-close").addEventListener("click", () => closeDlg(hd));
-    const qd = $("#qdlg"), qf = $("#qform"); let qcur = null;
-    function openQuota(r) {
-      qcur = r; $("#q-amount").value = Number(r.quota || 0); $("#q-err").hidden = true;
-      $("#q-sub").textContent = `${r.display_name} · paid leave days per month`; qd.showModal(); $("#q-amount").focus();
-    }
-    $("#q-x").addEventListener("click", () => closeDlg(qd)); $("#q-cancel").addEventListener("click", () => closeDlg(qd));
-    qf.addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!qcur) return;
-      const v = Number($("#q-amount").value);
-      if (!$("#q-amount").value || v < 0 || v > 31 || (v * 2) !== Math.floor(v * 2)) { $("#q-err").textContent = "Enter a number of days from 0 to 31, in half-day steps."; $("#q-err").hidden = false; return; }
-      try { await call("leave_quota_set", { p_staff: qcur.staff_id, p_quota: v }); closeDlg(qd); toast("Leave allowance saved"); load(); }
-      catch (err) { if (!err.unauthorized) { $("#q-err").textContent = "Could not save. Please try again."; $("#q-err").hidden = false; } }
-    });
     load();
+  }
+
+  /* ---- Payslips (everyone, by role) ---- */
+  async function payslipsPage() {
+    const s = await guard("payslips"); if (!s) return;
+    const app = $("#app");
+    app.innerHTML = `
+      <div class="page-head"><div><h1>Payslips</h1><p>${s.role === "admin" ? "Payslips for everyone." : s.role === "manager" ? "Payslips for you and your reportees." : "Your payslips."} Available once the salary is paid.</p></div></div>
+      <div class="hr-datebar"><label class="hr-date" style="justify-content:flex-start;padding:0 12px"><span style="font-size:.9rem">Pay cycle</span><select id="p-cycle" style="border:0;background:transparent;font:700 1rem var(--f-head);color:var(--navy-d);flex:1;min-height:44px"></select></label></div>
+      <div id="p-list"><div class="hr-loading"><span class="sk"></span><span class="sk w60"></span></div></div>
+      ${PAYSLIP_DLG}`;
+    wireDialog("#pdlg", ["#p-x", "#p-close"]);
+    $("#p-x").addEventListener("click", () => closeDlg($("#pdlg"))); $("#p-close").addEventListener("click", () => closeDlg($("#pdlg")));
+    let list = [];
+    try { list = await call("payslip_history"); } catch (_) { $("#p-list").innerHTML = `<div class="empty-state"><span class="es-ic">${ICON.alert}</span><b>Could not load payslips</b></div>`; return; }
+    const cycles = [...new Set(list.map((p) => String(p.cycle_end)))];
+    $("#p-cycle").innerHTML = cycles.length ? cycles.map((c) => `<option value="${c}">${esc(monthOfIso(c))} · ${esc(cycleText(list.find((p) => String(p.cycle_end) === c).period_start, c))}</option>`).join("") : `<option value="">No payslips yet</option>`;
+    function render() {
+      const c = $("#p-cycle").value;
+      const rows = list.filter((p) => String(p.cycle_end) === c);
+      $("#p-list").innerHTML = rows.length ? `<div class="hr-list">${rows.map((p, i) => `<article class="hr-card hr-slip">
+          <header><span class="av2">${esc((p.display_name || "?").charAt(0).toUpperCase())}</span><div><b>${esc(p.display_name)}</b><span>${esc(ROLE[p.role] || p.role)} · paid ${esc(dShort(String(p.paid_at).slice(0, 10)))}</span></div>
+          <span class="hr-slip-net">${inr(p.net_pay)}</span></header>
+          <div class="hr-slip-acts"><button class="btn btn-sm btn-navy" data-view="${i}" type="button">${ICON.wallet}View</button><button class="btn btn-sm btn-ghost" data-dl="${i}" type="button">Download</button></div></article>`).join("")}</div>`
+        : `<div class="empty-state"><span class="es-ic">${ICON.wallet}</span><b>No payslip for this cycle</b><span>Your payslip appears here once the salary is paid.</span></div>`;
+      $("#p-list").onclick = (e) => {
+        const v = e.target.closest("[data-view]"), d = e.target.closest("[data-dl]");
+        if (v) viewPayslip(rows[+v.dataset.view]); if (d) downloadPayslip(rows[+d.dataset.dl]);
+      };
+    }
+    $("#p-cycle").addEventListener("change", render);
+    render();
   }
 
   const page = document.body.dataset.page;
   if (page === "attendance") attendancePage();
   if (page === "salary") salaryPage();
+  if (page === "payslips") payslipsPage();
 })();
