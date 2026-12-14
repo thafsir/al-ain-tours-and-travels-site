@@ -4,6 +4,10 @@
   const cfg = window.AL_AIN_CONFIG || {};
   const KEY = "alain_admin";
   let sess = null; try { sess = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (_) { /* none */ }
+  // keep the two-column fields lined up even when a label wraps to two lines
+  const st = document.createElement("style");
+  st.textContent = "#stdlg .two>.field>label{min-height:2.7em;display:flex;align-items:flex-end;line-height:1.3}#hr-sal-sec .hr-rate{margin:-4px 0 14px;font-size:.88rem;color:var(--muted)}#hr-sal-sec .hr-rate b{color:var(--navy-d)}";
+  document.head.appendChild(st);
   if (!sess || sess.role !== "admin") return;
   const $ = (s) => document.querySelector(s);
   const dlg = $("#stdlg"), form = $("#stform"); if (!dlg || !form) return;
@@ -26,9 +30,11 @@
       <div class="field"><label for="hr_salary">Monthly salary (₹)</label><input id="hr_salary" type="number" min="0" step="100" inputmode="decimal"></div>
       <div class="field"><label for="hr_salary_from">Salary effective from</label><input id="hr_salary_from" type="date"></div>
       <div class="field"><label for="hr_leave">Paid leave days per month</label><input id="hr_leave" type="number" min="0" max="31" step="0.5" inputmode="decimal"></div></div>
+      <div class="hr-rate" id="hr-rate"></div>
       <p class="muted" style="margin:0">Leave beyond this allowance is deducted from salary. Half day uses 0.5 day.</p>`;
     err.parentNode.insertBefore(sec, err);
-    $("#hr_salary").addEventListener("input", () => {});
+    const rate = () => { const v = Number($("#hr_salary").value); $("#hr-rate").innerHTML = v > 0 ? `Full day deduction <b>₹${(v / 30.5).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</b> · Half day <b>₹${(v / 30.5 / 2).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</b> (salary ÷ 30.5)` : ""; };
+    $("#hr_salary").addEventListener("input", rate); sec._rate = rate;
     // cancel / close clear anything waiting to be saved
     ["#st-x", "#st-cancel"].forEach((id) => $(id).addEventListener("click", () => { pending = null; }, true));
     // remember the values when Save is pressed; they are applied only if the person is saved and the dialog then closes
@@ -40,7 +46,7 @@
   }
 
   async function prefill() {
-    $("#hr_salary").value = ""; $("#hr_salary_from").value = monthFirst(); $("#hr_leave").value = "";
+    $("#hr_salary").value = ""; $("#hr-rate").innerHTML = ""; $("#hr_salary_from").value = monthFirst(); $("#hr_leave").value = "";
     if (($("#st-title").textContent || "").trim() !== "Edit staff") return;
     const uname = $("#st_username").value.trim().toLowerCase();
     try {
@@ -48,7 +54,7 @@
       const me = people.find((p) => p.username === uname); if (!me) return;
       const rows = await rpc("salary_summary", { p_month: monthFirst() });
       const r = rows.find((x) => x.staff_id === me.id); if (!r) return;
-      if (r.monthly_salary != null) $("#hr_salary").value = Number(r.monthly_salary);
+      if (r.monthly_salary != null) { $("#hr_salary").value = Number(r.monthly_salary); $("#hr_salary").dispatchEvent(new Event("input")); }
       if (r.effective_from) $("#hr_salary_from").value = r.effective_from;
       $("#hr_leave").value = Number(r.quota || 0);
     } catch (_) { /* leave blank */ }

@@ -324,7 +324,7 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
         action += `<button class="btn btn-sm btn-ghost" data-his="${i}" type="button">${ICON.history}History</button>`;
         return `<tr>
           <td data-label="Employee"><span class="nm">${esc(r.display_name)}</span><span class="sm">${esc(ROLE[r.role] || r.role)}</span></td>
-          <td data-label="Gross">${c ? inr(c.gross) : '<span class="muted">-</span>'}</td>
+          <td data-label="Gross">${c ? `${inr(c.gross)}<span class="sm">Full day ${inr(c.day_rate)} · Half day ${inr(Number(c.day_rate) / 2)}</span>` : '<span class="muted">-</span>'}</td>
           <td data-label="Leave deduction">${c && Number(c.leave_deduction) > 0 ? `<span class="neg">-${inr(c.leave_deduction)}</span><span class="sm">${c.over} day(s) over allowance</span>` : '<span class="muted">None</span>'}</td>
           <td data-label="Net pay"><b>${c ? inr(r.paid ? r.net_pay : c.net) : '<span class="muted">-</span>'}</b></td>
           <td data-label="Status">${status}</td>
