@@ -25,10 +25,10 @@
     alert: P('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>'),
     globe: P('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
   };
-  const STATUSES = ["Present", "Half day", "Absent", "Leave", "Holiday", "Week off"];
+  const STATUSES = ["Present", "Half day", "Leave"];
   const TONE = { Present: "hr-ok", "Half day": "hr-warn", Absent: "hr-bad", Leave: "hr-info", Holiday: "hr-violet", "Week off": "hr-grey" };
   const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-  const ymd = (d) => d.toISOString().slice(0, 10);
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const toast = (msg, bad) => {
     let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
@@ -89,11 +89,11 @@
   /* ============ ATTENDANCE ============ */
   async function attendancePage() {
     const s = await guard("attendance"); if (!s) return;
-    const app = $("#app"); const canMark = s.role !== "staff";
+    const app = $("#app"); const canMark = true;
     const st = { date: todayIST(), tab: "daily", people: [], month: null, recs: {} };
     st.month = monthStart(st.date);
     app.innerHTML = `
-      <div class="page-head"><div><h1>Attendance</h1><p>${canMark ? (s.role === "admin" ? "Mark attendance for every active employee." : "Mark attendance for the people who report to you.") : "Your attendance record."}</p></div></div>
+      <div class="page-head"><div><h1>Attendance</h1><p>${s.role === "admin" ? "Mark attendance for every active employee and for yourself." : s.role === "manager" ? "Mark attendance for your team and for yourself." : "Mark your own attendance."}</p></div></div>
       <div class="seg hr-tabs" role="tablist"><button class="tab on" data-tab="daily" type="button">Daily</button><button class="tab" data-tab="monthly" type="button">Monthly</button></div>
       <div id="view"></div>`;
     const view = $("#view");
@@ -143,7 +143,7 @@
           const vals = Object.fromEntries(STATUSES.map((x) => [x, 0]));
           for (let d = 1; d <= daysIn(st.month); d++) { const ds = st.month.slice(0, 8) + String(d).padStart(2, "0"); const v = eff(p.id, ds); if (v) vals[v]++; }
           const marked = Object.values(vals).reduce((a, b) => a + b, 0);
-          const payable = vals.Present + vals.Holiday + vals["Week off"] + vals.Leave + vals["Half day"] * 0.5;
+          const payable = vals.Present + vals.Leave + vals["Half day"] * 0.5;
           return { p, vals, marked, unmarked: Math.max(0, totalDays - marked), pct: totalDays ? Math.round((payable / totalDays) * 100) : null };
         });
         view.innerHTML = `
@@ -152,12 +152,11 @@
             <label class="hr-date"><span>${esc(monthLabel(st.month))}</span><input type="month" id="m-pick" value="${st.month.slice(0, 7)}" aria-label="Choose month"></label>
             <button class="btn-icon" id="m-next" type="button" aria-label="Next month" ${st.month >= monthStart(today) ? "disabled" : ""}>${ICON.right}</button>
           </div>
-          <div class="tablewrap"><table><thead><tr><th>Name</th><th>Present</th><th>Half</th><th>Absent</th><th>Leave</th><th>Holiday / Off</th><th>Attendance</th></tr></thead>
+          <div class="tablewrap"><table><thead><tr><th>Name</th><th>Present</th><th>Half day</th><th>Leave</th><th>Attendance</th></tr></thead>
           <tbody>${rows.length ? rows.map((r) => `<tr>
             <td data-label="Name"><span class="nm">${esc(r.p.display_name)}</span><span class="sm">${esc(ROLE[r.p.role] || r.p.role)}${r.p.manager_name ? " · " + esc(r.p.manager_name) : ""}</span></td>
-            <td data-label="Present">${r.vals.Present}</td><td data-label="Half">${r.vals["Half day"]}</td><td data-label="Absent">${r.vals.Absent}</td><td data-label="Leave">${r.vals.Leave}</td>
-            <td data-label="Holiday / Off">${r.vals.Holiday + r.vals["Week off"]}</td>
-            <td data-label="Attendance">${r.pct === null ? '<span class="muted">-</span>' : `<span class="pct ${r.pct >= 90 ? "hr-ok" : r.pct >= 75 ? "hr-warn" : "hr-bad"}">${r.pct}%</span>`}</td></tr>`).join("") : `<tr><td colspan="7"><div class="empty-state"><b>No people to show</b></div></td></tr>`}</tbody></table></div>`;
+            <td data-label="Present">${r.vals.Present}</td><td data-label="Half day">${r.vals["Half day"]}</td><td data-label="Leave">${r.vals.Leave}</td>
+            <td data-label="Attendance">${r.pct === null ? '<span class="muted">-</span>' : `<span class="pct ${r.pct >= 90 ? "hr-ok" : r.pct >= 75 ? "hr-warn" : "hr-bad"}">${r.pct}%</span>`}</td></tr>`).join("") : `<tr><td colspan="5"><div class="empty-state"><b>No people to show</b></div></td></tr>`}</tbody></table></div>`;
         $("#m-prev").addEventListener("click", () => shiftMonth(-1));
         $("#m-next").addEventListener("click", () => shiftMonth(1));
         $("#m-pick").addEventListener("change", (e) => { if (e.target.value) { st.date = e.target.value + "-01"; if (st.date > today) st.date = today; loadMonth().then(render); } });
@@ -167,7 +166,7 @@
       const cur = eff(p.id, st.date);
       return `<article class="hr-card"><header><span class="av2">${esc((p.display_name || "?").charAt(0).toUpperCase())}</span><div><b>${esc(p.display_name)}</b><span>${esc(ROLE[p.role] || p.role)}${p.manager_name ? " · " + esc(p.manager_name) : ""}</span></div>
         <span class="hr-state ${TONE[cur] || "none"}">${cur || "-"}${cur && !st.recs[p.id + "|" + st.date] ? " · default" : ""}</span></header>
-        <div class="seg-row" role="group" aria-label="Mark ${esc(p.display_name)}">${STATUSES.map((x) => `<button class="seg-btn ${TONE[x]} ${cur === x ? "on" : ""}" data-id="${esc(p.id)}" data-status="${x}" type="button" ${canMark && p.id !== s.id ? "" : "disabled"} aria-pressed="${cur === x}">${x}</button>`).join("")}</div></article>`;
+        <div class="seg-row" role="group" aria-label="Mark ${esc(p.display_name)}">${STATUSES.map((x) => `<button class="seg-btn ${TONE[x]} ${cur === x ? "on" : ""}" data-id="${esc(p.id)}" data-status="${x}" type="button" aria-pressed="${cur === x}">${x}</button>`).join("")}</div></article>`;
     }
     function shiftDay(n) { const d = new Date(st.date + "T00:00:00"); d.setDate(d.getDate() + n); const next = ymd(d); if (next > todayIST()) return; st.date = next; loadMonth().then(render).catch(() => toast("Could not load that date", true)); }
     function shiftMonth(n) { const next = addMonths(st.month, n); if (next > monthStart(todayIST())) return; st.date = next; loadMonth().then(render).catch(() => toast("Could not load that month", true)); }
