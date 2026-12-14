@@ -152,15 +152,28 @@
             <label class="hr-date"><span>${esc(monthLabel(st.month))}</span><input type="month" id="m-pick" value="${st.month.slice(0, 7)}" aria-label="Choose month"></label>
             <button class="btn-icon" id="m-next" type="button" aria-label="Next month" ${st.month >= monthStart(today) ? "disabled" : ""}>${ICON.right}</button>
           </div>
+          <div id="lb-block"></div>
           <div class="tablewrap"><table><thead><tr><th>Name</th><th>Present</th><th>Half day</th><th>Leave</th><th>Attendance</th></tr></thead>
           <tbody>${rows.length ? rows.map((r) => `<tr>
             <td data-label="Name"><span class="nm">${esc(r.p.display_name)}</span><span class="sm">${esc(ROLE[r.p.role] || r.p.role)}${r.p.manager_name ? " · " + esc(r.p.manager_name) : ""}</span></td>
             <td data-label="Present">${r.vals.Present}</td><td data-label="Half day">${r.vals["Half day"]}</td><td data-label="Leave">${r.vals.Leave}</td>
             <td data-label="Attendance">${r.pct === null ? '<span class="muted">-</span>' : `<span class="pct ${r.pct >= 90 ? "hr-ok" : r.pct >= 75 ? "hr-warn" : "hr-bad"}">${r.pct}%</span>`}</td></tr>`).join("") : `<tr><td colspan="5"><div class="empty-state"><b>No people to show</b></div></td></tr>`}</tbody></table></div>`;
+        loadLeave();
         $("#m-prev").addEventListener("click", () => shiftMonth(-1));
         $("#m-next").addEventListener("click", () => shiftMonth(1));
         $("#m-pick").addEventListener("change", (e) => { if (e.target.value) { st.date = e.target.value + "-01"; if (st.date > today) st.date = today; loadMonth().then(render); } });
       }
+    }
+    async function loadLeave() {
+      const box = $("#lb-block"); if (!box) return;
+      try {
+        const rows = await call("leave_balance", { p_month: st.month });
+        if (!rows.length) { box.innerHTML = ""; return; }
+        box.innerHTML = `<div class="hr-leave"><div class="hr-leave-h"><b>Paid leave · ${esc(monthLabel(st.month))}</b><span>Half day uses 0.5 day, Leave uses 1 day</span></div>
+          <div class="hr-leave-grid">${rows.map((r) => `<div class="hr-leave-item ${Number(r.over_units) > 0 ? "over" : ""}"><span class="nm">${esc(r.display_name)}</span>
+            <div class="hr-leave-nums"><div><b>${Number(r.left_units)}</b><small>left</small></div><div><b>${Number(r.used)}</b><small>used</small></div><div><b>${Number(r.quota)}</b><small>allowance</small></div></div>
+            ${Number(r.over_units) > 0 ? `<em>${Number(r.over_units)} day(s) over allowance</em>` : ""}</div>`).join("")}</div></div>`;
+      } catch (_) { box.innerHTML = ""; }
     }
     function personCard(p) {
       const cur = eff(p.id, st.date);
@@ -193,7 +206,7 @@
         <label class="hr-date"><span id="s-label"></span><input type="month" id="s-pick" aria-label="Choose month"></label>
         <button class="btn-icon" id="s-next" type="button" aria-label="Next month">${ICON.right}</button></div>
       <div class="hr-kpis" id="kpis"></div>
-      <div class="tablewrap"><table><thead><tr><th>Employee</th><th>Monthly salary</th><th>Effective from</th><th>Payable days</th><th>Estimated pay</th><th>Actions</th></tr></thead><tbody id="sal-rows"></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Employee</th><th>Monthly salary</th><th>Effective from</th><th>Leave allowance</th><th>Leave used</th><th>Deduction</th><th>Estimated pay</th><th>Actions</th></tr></thead><tbody id="sal-rows"></tbody></table></div>
       <dialog id="rdlg" aria-labelledby="rd-title"><form id="rform" novalidate>
         <div class="dlg-head"><span class="dlg-ic"><i>${ICON.edit}</i></span><div class="dlg-title"><h2 id="rd-title">Revise salary</h2><p id="rd-sub"></p></div><button class="x" id="rd-x" type="button" aria-label="Close">${ICON.close}</button></div>
         <div class="dlg-body">
@@ -206,6 +219,10 @@
         </div>
         <div class="dlg-foot"><button class="btn btn-out" id="r-cancel" type="button">Cancel</button><button class="btn btn-navy" id="r-save" type="submit"><span class="label">Save revision</span></button></div>
       </form></dialog>
+      <dialog id="qdlg" class="small" aria-labelledby="q-title"><form id="qform" novalidate><div class="dlg-head"><span class="dlg-ic"><i>${ICON.calendar}</i></span><div class="dlg-title"><h2 id="q-title">Paid leave allowance</h2><p id="q-sub"></p></div><button class="x" id="q-x" type="button" aria-label="Close">${ICON.close}</button></div>
+        <div class="dlg-body"><div class="field"><label for="q-amount">Paid leave days per month</label><input id="q-amount" type="number" min="0" max="31" step="0.5" inputmode="decimal"></div>
+        <p class="muted" style="margin:0 0 8px">Leave beyond this allowance is deducted from salary. Half day uses 0.5 day.</p><p class="alert" id="q-err" role="alert" hidden></p></div>
+        <div class="dlg-foot"><button class="btn btn-out" id="q-cancel" type="button">Cancel</button><button class="btn btn-navy" type="submit">Save allowance</button></div></form></dialog>
       <dialog id="hdlg" aria-labelledby="hd-title"><div class="dlg-head"><span class="dlg-ic"><i>${ICON.history}</i></span><div class="dlg-title"><h2 id="hd-title">Salary history</h2><p id="hd-sub"></p></div><button class="x" id="hd-x" type="button" aria-label="Close">${ICON.close}</button></div>
         <div class="dlg-body" id="hd-body"></div><div class="dlg-foot"><button class="btn btn-out" id="hd-close" type="button">Close</button></div></dialog>`;
     const [y, m] = st.month.split("-").map(Number);
@@ -221,7 +238,7 @@
       try { st.rows = await call("salary_summary", { p_month: st.month }); render(); }
       catch (e) { $("#sal-rows").innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="es-ic">${ICON.alert}</span><b>Could not load salaries</b><span>Please refresh the page.</span></div></td></tr>`; }
     }
-    function pay(r) { return r.monthly_salary == null ? null : (Number(r.monthly_salary) * Number(r.payable_days || 0)) / daysIn(st.month); }
+    function pay(r) { return r.monthly_salary == null ? null : Number(r.net_pay); }
     function render() {
       const total = st.rows.reduce((a, r) => a + (pay(r) || 0), 0);
       const notSet = st.rows.filter((r) => r.monthly_salary == null).length;
@@ -231,14 +248,16 @@
         <td data-label="Employee"><span class="nm">${esc(r.display_name)}</span><span class="sm">${esc(ROLE[r.role] || r.role)}</span></td>
         <td data-label="Monthly salary">${r.monthly_salary == null ? '<span class="pill Off">Not set</span>' : `<b>${money(r.monthly_salary)}</b>`}</td>
         <td data-label="Effective from">${r.effective_from ? esc(new Date(r.effective_from + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })) : '<span class="muted">-</span>'}</td>
-        <td data-label="Payable days">${Number(r.payable_days || 0)} <span class="sm">of ${daysIn(st.month)}</span></td>
+        <td data-label="Leave allowance">${Number(r.quota || 0)} day(s)</td>
+        <td data-label="Leave used">${Number(r.used || 0)} day(s)${Number(r.over_units) > 0 ? ` <span class="pill Unread">${Number(r.over_units)} over</span>` : ""}</td>
+        <td data-label="Deduction">${Number(r.deduction) > 0 ? `<span class="neg">-${money(r.deduction)}</span>` : '<span class="muted">None</span>'}</td>
         <td data-label="Estimated pay"><b>${pay(r) == null ? '<span class="muted">-</span>' : money(pay(r))}</b></td>
-        <td data-label="Actions" class="hr-acts"><button class="btn btn-sm btn-navy" data-rev="${i}" type="button">${ICON.edit}Revise</button><button class="btn btn-sm btn-ghost" data-his="${i}" type="button">${ICON.history}History</button></td></tr>`).join("")
+        <td data-label="Actions" class="hr-acts"><button class="btn btn-sm btn-navy" data-rev="${i}" type="button">${ICON.edit}Revise</button><button class="btn btn-sm btn-ghost" data-quo="${i}" type="button">Leave allowance</button><button class="btn btn-sm btn-ghost" data-his="${i}" type="button">${ICON.history}History</button></td></tr>`).join("")
         : `<tr><td colspan="6"><div class="empty-state"><span class="es-ic">${ICON.wallet}</span><b>No employees yet</b><span>Add staff from the Staff page first.</span></div></td></tr>`;
     }
     $("#sal-rows").addEventListener("click", (e) => {
-      const rv = e.target.closest("[data-rev]"), hs = e.target.closest("[data-his]");
-      if (rv) openRevise(st.rows[+rv.dataset.rev]); if (hs) openHistory(st.rows[+hs.dataset.his]);
+      const rv = e.target.closest("[data-rev]"), hs = e.target.closest("[data-his]"), qo = e.target.closest("[data-quo]");
+      if (rv) openRevise(st.rows[+rv.dataset.rev]); if (hs) openHistory(st.rows[+hs.dataset.his]); if (qo) openQuota(st.rows[+qo.dataset.quo]);
     });
     const rd = $("#rdlg"), rf = $("#rform"); let cur = null;
     function openRevise(r) {
@@ -268,6 +287,19 @@
       } catch (_) { $("#hd-body").innerHTML = `<p class="alert">Could not load the history.</p>`; }
     }
     $("#hd-x").addEventListener("click", () => closeDlg(hd)); $("#hd-close").addEventListener("click", () => closeDlg(hd));
+    const qd = $("#qdlg"), qf = $("#qform"); let qcur = null;
+    function openQuota(r) {
+      qcur = r; $("#q-amount").value = Number(r.quota || 0); $("#q-err").hidden = true;
+      $("#q-sub").textContent = `${r.display_name} · paid leave days per month`; qd.showModal(); $("#q-amount").focus();
+    }
+    $("#q-x").addEventListener("click", () => closeDlg(qd)); $("#q-cancel").addEventListener("click", () => closeDlg(qd));
+    qf.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!qcur) return;
+      const v = Number($("#q-amount").value);
+      if (!$("#q-amount").value || v < 0 || v > 31 || (v * 2) !== Math.floor(v * 2)) { $("#q-err").textContent = "Enter a number of days from 0 to 31, in half-day steps."; $("#q-err").hidden = false; return; }
+      try { await call("leave_quota_set", { p_staff: qcur.staff_id, p_quota: v }); closeDlg(qd); toast("Leave allowance saved"); load(); }
+      catch (err) { if (!err.unauthorized) { $("#q-err").textContent = "Could not save. Please try again."; $("#q-err").hidden = false; } }
+    });
     load();
   }
 
