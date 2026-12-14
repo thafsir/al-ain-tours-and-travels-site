@@ -207,9 +207,8 @@
     const snap = p.snapshot || {}, cfg = snap.cfg || {};
     const earnings = [["Basic pay", snap.basic], ["Dearness allowance (DA)", snap.da], ["House rent allowance (HRA)", snap.hra], ["Special allowance", snap.special]];
     const deductions = [];
-    if (Number(snap.leave_deduction) > 0) deductions.push([`Leave beyond allowance (${snap.over} day(s))`, snap.leave_deduction]);
-    deductions.push([`NPS / PF employee contribution (${cfg.nps_pct || 10}% of Basic + DA)`, snap.nps]);
-    deductions.push(["Professional tax (Karnataka)", snap.pt]);
+    if (Number(snap.leave_deduction) > 0) deductions.push([`Leave beyond allowance: ${snap.over} day(s) at ${inr(snap.day_rate)} per day`, snap.leave_deduction]);
+    else deductions.push(["No deductions this period", 0]);
     const row = ([a, b]) => `<tr><td>${esc(a)}</td><td class="r">${inr(b)}</td></tr>`;
     const totalEarn = earnings.reduce((a, x) => a + Number(x[1] || 0), 0);
     const totalDed = deductions.reduce((a, x) => a + Number(x[1] || 0), 0);
@@ -228,7 +227,7 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
 <table><thead><tr><th>Earnings</th><th class="r">Amount</th></tr></thead><tbody>${earnings.map(row).join("")}<tr class="tot"><td>Total earnings</td><td class="r">${inr(totalEarn)}</td></tr></tbody></table>
 <table style="margin-top:14px"><thead><tr><th>Deductions</th><th class="r">Amount</th></tr></thead><tbody>${deductions.map(row).join("")}<tr class="tot"><td>Total deductions</td><td class="r">${inr(totalDed)}</td></tr></tbody></table>
 <div class="net"><span>Net pay</span><b>${inr(p.net_pay)}</b></div>
-<div class="note">Paid by ${esc(p.paid_by_name || "Al Ain Tours & Travels")}. Components follow the Karnataka government pay pattern (Basic, DA, HRA, special allowance; NPS/PF on Basic + DA; Karnataka professional tax). This is a computer-generated payslip. Rates are set in the admin pay settings.</div>
+<div class="note">Paid by ${esc(p.paid_by_name || "Al Ain Tours & Travels")}. One day = monthly salary / 30.5; a half day = half of that. Only leave beyond the monthly allowance is deducted. This is a computer-generated payslip.</div>
 </div></body></html>`;
   }
   function downloadPayslip(p) {
