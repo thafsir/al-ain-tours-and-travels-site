@@ -1,0 +1,123 @@
+/* ===== Night mode (both the website and the admin pages) ===== */
+.theme-switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;cursor:pointer;font:600 .85rem var(--f-body);color:var(--muted);white-space:nowrap;min-height:40px}
+.theme-switch .ts-track{position:relative;width:46px;height:26px;border-radius:999px;background:#d7dbee;transition:background .25s;flex:none}
+.theme-switch .ts-knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.22,.8,.24,1)}
+.theme-switch[aria-checked="true"] .ts-track{background:#5b63ff}
+.theme-switch[aria-checked="true"] .ts-knob{transform:translateX(20px)}
+.theme-switch:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:999px}
+.theme-switch.in-login{margin:0 0 14px auto}
+.theme-switch.in-header{margin-left:auto}
+.nav-cta{margin-left:0}
+
+html[data-theme="dark"]{color-scheme:dark;--bg:#0c0f2e;--line:#262b5c;--ink:#e8ebff;--muted:#a9b0e3;--navy:#b5bcff;--navy-d:#f1f3ff;--tint:#141948;--sh-sm:0 1px 2px rgba(0,0,0,.4);--sh-md:0 24px 50px -30px rgba(0,0,0,.8)}
+html[data-theme="dark"] body{background:#0c0f2e;color:#e8ebff}
+html[data-theme="dark"] .site-header{background:rgba(12,15,46,.92);border-bottom-color:#262b5c}
+html[data-theme="dark"] .site-header.scrolled{border-color:#262b5c}
+html[data-theme="dark"] .nav a:hover,html[data-theme="dark"] .nav a.active{background:#1b2050;color:#fff}
+html[data-theme="dark"] .hero{background:radial-gradient(900px 480px at 85% -10%,#1d2360 0,transparent 70%),linear-gradient(#0c0f2e,#141948)}
+html[data-theme="dark"] .tint,html[data-theme="dark"] .section.tint{background:#111541}
+html[data-theme="dark"] .card,html[data-theme="dark"] .why-ic,html[data-theme="dark"] .form,html[data-theme="dark"] .row .ic,html[data-theme="dark"] .about-mark,html[data-theme="dark"] .map-card,html[data-theme="dark"] .chip{background:#161b4d;border-color:#2b3170;color:#e8ebff}
+html[data-theme="dark"] .card h3,html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#f1f3ff}
+html[data-theme="dark"] .card p,html[data-theme="dark"] .why p,html[data-theme="dark"] .head p,html[data-theme="dark"] .lead,html[data-theme="dark"] .about p,html[data-theme="dark"] .muted,html[data-theme="dark"] .field label em{color:#a9b0e3}
+html[data-theme="dark"] .card .link{color:#b5bcff}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#101440;color:#e8ebff;border-color:#2c3270}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7f87c4}
+html[data-theme="dark"] .row a,html[data-theme="dark"] .info h3{color:#e8ebff}
+html[data-theme="dark"] .btn-ghost{color:#e8ebff;border-color:#7f87e8}
+html[data-theme="dark"] .btn-ghost:hover{background:#7f87e8;color:#0c0f2e}
+html[data-theme="dark"] .btn-out{background:#161b4d;color:#e8ebff;border-color:#2c3270}
+html[data-theme="dark"] .alert{background:#3b1420;color:#ffd9dc;border-color:#7a2a36}
+html[data-theme="dark"] .success,html[data-theme="dark"] dialog{background:#161b4d;color:#e8ebff}
+html[data-theme="dark"] .success p{color:#a9b0e3}
+html[data-theme="dark"] .footer{background:#070a22}
+html[data-theme="dark"] .fx-banner{box-shadow:0 22px 44px -28px rgba(0,0,0,.9)}
+/* admin */
+html[data-theme="dark"] body.admin{background:#0c0f2e}
+html[data-theme="dark"] .tablewrap,html[data-theme="dark"] .stat,html[data-theme="dark"] .hr-card,html[data-theme="dark"] .hr-chip,html[data-theme="dark"] .hr-kpi,html[data-theme="dark"] .hr-cycle,html[data-theme="dark"] .hr-datebar,html[data-theme="dark"] .searchcard,html[data-theme="dark"] .cust,html[data-theme="dark"] .plan,html[data-theme="dark"] .hr-leave,html[data-theme="dark"] .hr-leave-item,html[data-theme="dark"] .hr-timeline li,html[data-theme="dark"] .hr-cycle,html[data-theme="dark"] .sumcard,html[data-theme="dark"] .opt,html[data-theme="dark"] .login-card,html[data-theme="dark"] .login-panel,html[data-theme="dark"] .toggle-row{background:#161b4d;border-color:#2b3170;color:#e8ebff}
+html[data-theme="dark"] .tablewrap table th{background:#101440;color:#a9b0e3;border-color:#2b3170}
+html[data-theme="dark"] td{border-color:#262b5c}
+html[data-theme="dark"] tr.unread{background:#2a1a33}
+html[data-theme="dark"] tbody tr:hover{background:#1b2050}
+html[data-theme="dark"] .nm,html[data-theme="dark"] .stat b,html[data-theme="dark"] .hr-kpi b,html[data-theme="dark"] .hr-chip b,html[data-theme="dark"] .hr-cycle b,html[data-theme="dark"] .hr-date span,html[data-theme="dark"] .page-head h1,html[data-theme="dark"] .dlg-title h2{color:#f1f3ff}
+html[data-theme="dark"] .sm,html[data-theme="dark"] .stat span,html[data-theme="dark"] .hr-kpi span,html[data-theme="dark"] .hr-chip span,html[data-theme="dark"] .hr-card header span,html[data-theme="dark"] .hr-cycle span{color:#a9b0e3}
+html[data-theme="dark"] .hr-date,html[data-theme="dark"] .seg,html[data-theme="dark"] .btn-icon,html[data-theme="dark"] .x,html[data-theme="dark"] .eye{background:#101440;color:#e8ebff;border-color:#2b3170}
+html[data-theme="dark"] .tab{color:#a9b0e3}
+html[data-theme="dark"] .tab.on{background:#2a3180;color:#fff}
+html[data-theme="dark"] .seg-btn{background:#101440;color:#c9cef6;border-color:#2c3270}
+html[data-theme="dark"] .seg-btn.on.hr-ok{background:#1f8a4c}
+html[data-theme="dark"] .dlg-head,html[data-theme="dark"] .dlg-foot{background:#141948;border-color:#2b3170}
+html[data-theme="dark"] .hr-state,html[data-theme="dark"] .pill.Off{background:#262b5c;color:#c9cef6}
+html[data-theme="dark"] .pill.New{background:#2a3180;color:#dfe3ff}
+html[data-theme="dark"] .pill.Unread{background:#4a1a24;color:#ffb3ba}
+html[data-theme="dark"] .pill.Read{background:#143a26;color:#9ff0bb}
+html[data-theme="dark"] .hr-chip.ok,html[data-theme="dark"] .hr-cycle.open{background:#143a26}
+html[data-theme="dark"] .hr-chip.warn{background:#3d3210}
+html[data-theme="dark"] .hr-chip.bad{background:#4a1a24}
+html[data-theme="dark"] .hr-chip.info{background:#1d2a5c}
+html[data-theme="dark"] .hr-chip.violet{background:#2b2358}
+html[data-theme="dark"] .hr-chip.grey{background:#262b5c}
+html[data-theme="dark"] .hr-cycle.closed{background:#161b4d}
+html[data-theme="dark"] .pslip-body{background:#0c0f2e}
+html[data-theme="dark"] .pslip-frame{background:#fff}
+html[data-theme="dark"] .toast{background:#2a3180}
+html[data-theme="dark"] .side{background:radial-gradient(120% 55% at 0 0,#2a30b8 0,transparent 62%),linear-gradient(180deg,#14187a,#080b30)}
+
+/* ===== Phone polish (up to 860px). Desktop is not affected. ===== */
+.prof-btn{display:none}
+.prof-menu{display:none}
+@media(max-width:860px){
+  /* top bar: one account button instead of the crowded logout row */
+  .side-foot{display:none!important}
+  .prof-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:#fff;color:#14187a;font:800 1.05rem var(--f-head);cursor:pointer;flex:none;margin-left:auto}
+  .prof-btn:active{transform:scale(.96)}
+  .side{gap:10px}
+  .prof-menu{display:block;position:fixed;inset:0;z-index:120;background:rgba(8,10,40,.55);opacity:0;transition:opacity .25s;pointer-events:none}
+  .prof-menu[hidden]{display:none}
+  .prof-menu.open{opacity:1;pointer-events:auto}
+  .prof-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.22,.8,.24,1);box-shadow:0 -20px 50px -20px rgba(0,0,0,.5)}
+  .prof-menu.open .prof-sheet{transform:none}
+  .prof-sheet::before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:#d5d9ec;margin:0 auto 14px}
+  .prof-who{display:flex;align-items:center;gap:12px;padding:6px 4px 16px;border-bottom:1px solid #e5e8f5;margin-bottom:8px;min-width:0}
+  .prof-who>div{min-width:0}
+  .prof-who b{display:block;color:#14187a;overflow-wrap:anywhere}
+  .prof-who small{color:#5a607f}
+  .prof-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#2a30b8,#0d1050);color:#fff;display:grid;place-items:center;font:800 1.1rem var(--f-head);flex:none}
+  .prof-item{display:flex;align-items:center;width:100%;min-height:54px;padding:0 6px;border:0;background:none;font:700 1rem var(--f-body);color:#161a3a;text-align:left;border-radius:14px;cursor:pointer}
+  .prof-item:active{background:#f1f3fb}
+  .prof-item.danger{color:#b3121a}
+  html[data-theme="dark"] .prof-sheet{background:#161b4d}
+  html[data-theme="dark"] .prof-who b,html[data-theme="dark"] .prof-item{color:#f1f3ff}
+  html[data-theme="dark"] .prof-who{border-color:#2b3170}
+
+  /* bottom tab bar: one row that scrolls sideways, labels never wrap or overlap */
+  .side-nav{display:flex!important;grid-auto-flow:unset;grid-auto-columns:unset;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px}
+  .side-nav::-webkit-scrollbar{display:none}
+  .side-nav a{flex:0 0 auto;min-width:76px;padding:6px 8px;gap:3px;min-height:56px;font-size:.7rem!important;font-weight:700;white-space:nowrap!important;overflow:visible}
+  .side-nav a .ic-b{width:22px;height:22px}
+  .page{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+
+  /* cards and rows */
+  .hr-card header{flex-wrap:wrap;align-items:center}
+  .hr-card header>div{flex:1 1 150px;min-width:0}
+  .hr-card b{overflow-wrap:anywhere}
+  .hr-state{max-width:100%;white-space:normal;text-align:center}
+  .hr-card header .hr-state{margin-left:54px}
+  .seg-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .seg-btn{font-size:.8rem;padding:6px 4px}
+  .hr-datebar .btn-icon{width:44px;height:44px;flex:none}
+  .hr-date span{font-size:.9rem}
+
+  /* contact details: whole numbers and the email stay together */
+  .row{align-items:flex-start}
+  .row>span{display:block;min-width:0;line-height:1.9}
+  .row a{white-space:nowrap;font-size:.9rem}
+  .row>span a{display:inline}
+  .row .ic{margin-top:6px}
+  .map-card{aspect-ratio:4/3}
+  .theme-switch.in-header{margin-left:auto;margin-right:6px}
+  .login-card .theme-switch.in-login{margin:0 0 12px auto}
+}
+@media(max-width:380px){
+  .side-nav a{min-width:70px}
+  .hr-card header .hr-state{margin-left:0}
+}
