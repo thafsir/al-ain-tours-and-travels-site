@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<title>Choose a new password | Al Ain Tours &amp; Travels</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/png" href="../public/images/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/ui-polish.css">
+</head>
+<body class="admin" data-page="reset-password">
+<div class="login">
+  <aside class="login-brand"><img src="../public/images/logo.png" alt="Al Ain Tours &amp; Travels" width="260" height="176"><div><h1>Choose a new password</h1><p>Pick a new password for your account. You will be signed out everywhere else.</p></div><span>&copy; Al Ain Tours &amp; Travels</span></aside>
+  <section class="login-panel"><div class="login-card">
+    <div id="state-loading"><p class="sub">Checking your link…</p></div>
+    <div id="state-bad" hidden><h2>This link is not valid</h2><p class="sub">It may have expired or already been used. Request a new one.</p><a class="btn btn-navy btn-block" href="../forgot-password/">Request a new link</a></div>
+    <div id="state-form" hidden>
+      <h2>New password</h2><p class="sub" id="who"></p>
+      <div class="alert" id="alert" role="alert" hidden></div>
+      <form id="form" novalidate>
+        <div class="field"><label for="password">New password</label><input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters, with a letter and a number"></div>
+        <div class="field"><label for="password2">Confirm new password</label><input id="password2" type="password" autocomplete="new-password"></div>
+        <button class="btn btn-red btn-block" id="go" type="submit"><span class="label">Save new password</span></button>
+      </form>
+    </div>
+    <div id="state-done" hidden><div class="tick"><svg class="ic-b" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><h2>Password changed</h2><p class="sub">Sign in with your new password.</p><a class="btn btn-red btn-block" href="../login/">Go to sign in</a></div>
+  </div></section>
+</div>
+<noscript><p class="alert" style="margin:20px">JavaScript is required.</p></noscript><script src="../js/config.js"></script><script src="../js/account.js"></script>
+<script src="../js/ui.js"></script>
+</body></html>

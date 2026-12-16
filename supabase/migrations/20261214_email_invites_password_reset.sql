@@ -1,0 +1,4 @@
+-- Email invitations and password reset. Applied to the live project. Do not run again.
+-- Summary: admin_users.email (valid, unique), staff_invites and password_resets tables (tokens stored as hashes),
+-- invite_lookup / invite_accept, password_reset_lookup / password_reset_accept, staff_set_email,
+-- and service-only _create_invite / _create_reset used by the account-mail Edge Function.

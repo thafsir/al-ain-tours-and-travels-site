@@ -76,4 +76,72 @@
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3400);
   }
   new MutationObserver(() => { if (dlg.open) { inject(); prefill(); } }).observe(dlg, { attributes: true, attributeFilter: ["open"] });
+
+  /* ---- Invite staff (replaces direct account creation) ---- */
+  const st2 = document.createElement("style");
+  st2.textContent = "#st-add{display:none!important}#inv-open{display:inline-flex}";
+  document.head.appendChild(st2);
+  const head = document.querySelector(".page-head .head-actions") || document.querySelector(".page-head");
+  const openBtn = document.createElement("button");
+  openBtn.type = "button"; openBtn.id = "inv-open"; openBtn.className = "btn btn-red";
+  openBtn.innerHTML = '<svg class="ic-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Invite staff';
+  head.appendChild(openBtn);
+  const invDlg = document.createElement("dialog");
+  invDlg.id = "invdlg"; invDlg.setAttribute("aria-labelledby", "inv-title");
+  invDlg.innerHTML = `<form id="invform" novalidate>
+    <div class="dlg-head"><span class="dlg-ic"><svg class="ic-b" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></span><div class="dlg-title"><h2 id="inv-title">Invite staff</h2><p>They get an email with a link to choose their own username and password.</p></div><button class="x" id="inv-x" type="button" aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <div class="fsec"><h4>Person</h4><div class="two">
+        <div class="field"><label for="inv_name">Full name</label><input id="inv_name" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="inv_email">Email address</label><input id="inv_email" type="email" maxlength="254" autocapitalize="none" spellcheck="false"></div>
+      </div></div>
+      <div class="fsec"><h4>Access</h4><div class="two">
+        <div class="field"><label for="inv_role">Role</label><select id="inv_role"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div>
+        <div class="field" id="inv-mgr"><label for="inv_manager">Reports to</label><select id="inv_manager"></select></div>
+      </div></div>
+      <div class="fsec"><h4>Salary and paid leave</h4><div class="two">
+        <div class="field"><label for="inv_salary">Monthly salary (₹)</label><input id="inv_salary" type="number" min="0" step="100"></div>
+        <div class="field"><label for="inv_from">Salary effective from</label><input id="inv_from" type="date"></div>
+        <div class="field"><label for="inv_leave">Paid leave days per month</label><input id="inv_leave" type="number" min="0" max="31" step="0.5" value="0"></div>
+      </div></div>
+      <p class="alert" id="inv-err" role="alert" hidden></p>
+    </div>
+    <div class="dlg-foot"><button class="btn btn-out" id="inv-cancel" type="button">Cancel</button><button class="btn btn-red" id="inv-send" type="submit"><span class="label">Send invitation</span></button></div>
+  </form>`;
+  document.body.appendChild(invDlg);
+  const close = () => { invDlg.close(); };
+  const f2 = (id) => document.getElementById(id);
+  const sync = () => { f2("inv-mgr").hidden = f2("inv_role").value === "admin"; };
+  f2("inv_role").addEventListener("change", sync);
+  openBtn.addEventListener("click", async () => {
+    ["inv_name","inv_email","inv_salary","inv_leave"].forEach((i) => (f2(i).value = i === "inv_leave" ? "0" : ""));
+    f2("inv_from").value = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-01`; })();
+    f2("inv-err").hidden = true; f2("inv_role").value = "staff"; sync();
+    try {
+      const people = await rpc("staff_list");
+      f2("inv_manager").innerHTML = '<option value="">No manager</option>' + people.filter((p) => p.active && (p.role === "manager" || p.role === "admin")).map((p) => `<option value="${p.id}">${esc(p.display_name)} (${p.role})</option>`).join("");
+    } catch (_) { /* leave empty */ }
+    invDlg.showModal();
+  });
+  f2("inv-x").addEventListener("click", close); f2("inv-cancel").addEventListener("click", close);
+  f2("invform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = f2("inv-err"); const show = (m) => { err.textContent = m; err.hidden = false; };
+    err.hidden = true;
+    const email = f2("inv_email").value.trim().toLowerCase(), name = f2("inv_name").value.trim();
+    if (name.length < 2) return show("Enter the person's name.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show("Enter a valid email address.");
+    const sal = f2("inv_salary").value;
+    const body = { action: "invite", token: (JSON.parse(sessionStorage.getItem(KEY) || "{}")).token, email, name, role: f2("inv_role").value,
+      manager_id: f2("inv_role").value === "staff" ? (f2("inv_manager").value || null) : null,
+      salary: sal === "" ? null : Number(sal), salary_from: f2("inv_from").value || null, leave_quota: Number(f2("inv_leave").value || 0) };
+    const btn = f2("inv-send"); btn.disabled = true;
+    try {
+      const res = await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "failed");
+      close(); toast("Invitation sent to " + email);
+    } catch (_) { show("Could not send the invitation. Check the email is not already in use, then try again."); }
+    btn.disabled = false;
+  });
 })();
