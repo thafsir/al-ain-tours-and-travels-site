@@ -11,9 +11,15 @@
   const makeSwitch = (cls) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "theme-switch " + cls; b.setAttribute("role", "switch"); b.setAttribute("aria-label", "Night mode");
-    b.innerHTML = '<span class="ts-track"><span class="ts-knob"></span></span><span class="ts-text">Night mode</span>';
+    b.innerHTML = '<span class="ts-track"><span class="ts-stars" aria-hidden="true"><i></i><i></i><i></i></span><span class="ts-knob" aria-hidden="true"><svg class="ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ts-moon" viewBox="0 0 24 24"><path d="M20.5 14.1A8.6 8.6 0 0 1 9.9 3.5a8.6 8.6 0 1 0 10.6 10.6z"/></svg></span></span><span class="ts-text">Night mode</span>';
     const sync = () => b.setAttribute("aria-checked", String(isDark()));
-    b.addEventListener("click", () => { setDark(!isDark()); document.querySelectorAll(".theme-switch").forEach((s) => s.setAttribute("aria-checked", String(isDark()))); });
+    b.addEventListener("click", () => {
+      // animate colours on the whole page for a moment so the change feels smooth, not abrupt
+      root.classList.add("theme-anim");
+      setDark(!isDark());
+      document.querySelectorAll(".theme-switch").forEach((s) => s.setAttribute("aria-checked", String(isDark())));
+      clearTimeout(window.__themeT); window.__themeT = setTimeout(() => root.classList.remove("theme-anim"), 700);
+    });
     sync(); return b;
   };
   // website header

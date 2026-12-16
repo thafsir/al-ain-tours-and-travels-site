@@ -1,12 +1,26 @@
 /* ===== Night mode (both the website and the admin pages) ===== */
-.theme-switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;cursor:pointer;font:600 .85rem var(--f-body);color:var(--muted);white-space:nowrap;min-height:40px}
-.theme-switch .ts-track{position:relative;width:46px;height:26px;border-radius:999px;background:#d7dbee;transition:background .25s;flex:none}
-.theme-switch .ts-knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.22,.8,.24,1)}
-.theme-switch[aria-checked="true"] .ts-track{background:#5b63ff}
-.theme-switch[aria-checked="true"] .ts-knob{transform:translateX(20px)}
+.theme-switch{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:6px 4px;cursor:pointer;font:600 .88rem var(--f-body);color:var(--muted);white-space:nowrap;min-height:40px;-webkit-tap-highlight-color:transparent}
+.theme-switch .ts-track{position:relative;display:inline-block;width:58px;height:32px;border-radius:999px;background:linear-gradient(90deg,#8fd3ff 0%,#6fb6ff 55%,#c9b8ff 100%);box-shadow:inset 0 2px 6px rgba(20,24,122,.25);transition:background .6s cubic-bezier(.22,.8,.24,1),box-shadow .6s;overflow:hidden;flex:none}
+.theme-switch .ts-stars{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.theme-switch .ts-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff}
+.theme-switch .ts-stars i:nth-child(1){left:9px;top:8px}
+.theme-switch .ts-stars i:nth-child(2){left:16px;top:20px;width:2px;height:2px}
+.theme-switch .ts-stars i:nth-child(3){left:27px;top:12px;width:2px;height:2px}
+.theme-switch .ts-knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(20,24,122,.35);display:grid;place-items:center;transition:transform .6s cubic-bezier(.34,1.3,.64,1),background .6s}
+.theme-switch .ts-knob svg{grid-area:1/1;width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .45s,transform .6s cubic-bezier(.34,1.3,.64,1)}
+.theme-switch .ts-sun{stroke:#f5a400;opacity:1;transform:rotate(0)}
+.theme-switch .ts-moon{stroke:#3a3fb8;fill:#3a3fb8;opacity:0;transform:rotate(-90deg) scale(.6)}
+.theme-switch[aria-checked="true"] .ts-track{background:linear-gradient(90deg,#1b2070 0%,#0c0f3d 100%);box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.theme-switch[aria-checked="true"] .ts-stars{opacity:1}
+.theme-switch[aria-checked="true"] .ts-knob{transform:translateX(26px);background:#eef0ff}
+.theme-switch[aria-checked="true"] .ts-sun{opacity:0;transform:rotate(90deg) scale(.6)}
+.theme-switch[aria-checked="true"] .ts-moon{opacity:1;transform:rotate(0) scale(1)}
+.theme-switch:hover .ts-knob{box-shadow:0 4px 12px rgba(20,24,122,.45)}
 .theme-switch:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:999px}
-.theme-switch.in-login{margin:0 0 14px auto}
+.theme-switch.in-login{margin:0 0 14px 0}
 .theme-switch.in-header{margin-left:auto}
+/* smooth colour change across the page when the switch is used */
+html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .6s ease,color .6s ease,border-color .6s ease,box-shadow .6s ease!important}
 .nav-cta{margin-left:0}
 
 html[data-theme="dark"]{color-scheme:dark;--bg:#0c0f2e;--line:#262b5c;--ink:#e8ebff;--muted:#a9b0e3;--navy:#b5bcff;--navy-d:#f1f3ff;--tint:#141948;--sh-sm:0 1px 2px rgba(0,0,0,.4);--sh-md:0 24px 50px -30px rgba(0,0,0,.8)}
@@ -120,4 +134,34 @@ html[data-theme="dark"] .side{background:radial-gradient(120% 55% at 0 0,#2a30b8
 @media(max-width:380px){
   .side-nav a{min-width:70px}
   .hr-card header .hr-state{margin-left:0}
+}
+
+/* ===== Night mode fixes ===== */
+/* enquiry cards (phone): white rows must become dark, with readable text */
+html[data-theme="dark"] tbody tr{background:#161b4d;border-color:#2b3170;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+html[data-theme="dark"] tbody tr:hover{background:#1b2050}
+html[data-theme="dark"] tr.unread{background:#2a1a33;border-left-color:#ff6b75}
+html[data-theme="dark"] td{color:#e8ebff}
+html[data-theme="dark"] td::before{color:#a9b0e3}
+html[data-theme="dark"] td .sm,html[data-theme="dark"] .sm{color:#a9b0e3}
+html[data-theme="dark"] td .nm,html[data-theme="dark"] .nm{color:#f1f3ff}
+html[data-theme="dark"] .msg,html[data-theme="dark"] td a{color:#c9cef6}
+html[data-theme="dark"] td a{color:#b5bcff}
+html[data-theme="dark"] td .muted,html[data-theme="dark"] .muted{color:#7f87c4}
+html[data-theme="dark"] .pill.Read{background:#143a26;color:#9ff0bb}
+/* logos on dark backgrounds: give them a white card so they stay sharp */
+html[data-theme="dark"] .brand img,html[data-theme="dark"] .login-brand img,html[data-theme="dark"] .side-logo{background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
+html[data-theme="dark"] .side-logo{background:#fff}
+@media(max-width:860px){
+  /* login: smaller logo card on the left, title beside it */
+  .login-brand{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 16px;padding:18px 18px 22px}
+  .login-brand img{width:96px;height:auto;padding:6px 8px;border-radius:14px;margin:0}
+  .login-brand h1{font-size:1.35rem;margin:0 0 4px}
+  .login-brand p{font-size:.86rem;line-height:1.45}
+  .login-brand>span{display:none}
+  .login-panel{padding-top:10px}
+  .theme-switch.in-login{margin-bottom:10px}
+  /* website header logo: keep it big enough to read */
+  .site-header .brand img{height:58px;width:auto}
+  html[data-theme="dark"] .site-header .brand img{background:#fff;border-radius:12px;padding:4px 8px}
 }
