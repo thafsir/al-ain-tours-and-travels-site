@@ -178,3 +178,9 @@ html[data-theme="dark"] .side-logo{background:#fff}
   .login{min-height:0!important;height:auto!important}
   .login-panel{min-height:0!important;align-content:start!important;padding-bottom:28px!important}
 }
+
+/* ===== Login on phones: the empty area below the form takes the form's colour, so it blends in ===== */
+@media(max-width:860px){
+  html:has(body.admin[data-page="login"]),body.admin[data-page="login"]{background:#fff!important}
+  html[data-theme="dark"]:has(body.admin[data-page="login"]),html[data-theme="dark"] body.admin[data-page="login"]{background:#161b4d!important}
+}
