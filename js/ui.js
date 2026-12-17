@@ -4,8 +4,15 @@
   const KEY = "alain_theme";
   const root = document.documentElement;
   const isDark = () => root.getAttribute("data-theme") === "dark";
-  const setDark = (on) => { root.setAttribute("data-theme", on ? "dark" : "light"); try { localStorage.setItem(KEY, on ? "dark" : "light"); } catch (_) { /* storage blocked */ } };
-  let saved = null; try { saved = localStorage.getItem(KEY); } catch (_) { /* none */ }
+  const setDark = (on) => { root.setAttribute("data-theme", on ? "dark" : "light"); try { sessionStorage.setItem(KEY, on ? "dark" : "light"); } catch (_) { /* storage blocked */ } };
+  // Night mode lasts while the tab is open (it carries from page to page), but a refresh goes back to light.
+  let reloaded = false;
+  try { const nav = performance.getEntriesByType("navigation")[0]; reloaded = !!nav && nav.type === "reload"; } catch (_) { /* older browsers */ }
+  let saved = null;
+  try {
+    if (reloaded) sessionStorage.removeItem(KEY);
+    saved = sessionStorage.getItem(KEY);
+  } catch (_) { /* storage blocked */ }
   root.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
 
   const makeSwitch = (cls) => {
@@ -25,9 +32,9 @@
   // website header
   const navCta = document.querySelector(".site-header .nav-cta");
   if (navCta) navCta.parentNode.insertBefore(makeSwitch("in-header"), navCta);
-  // login card
+  // login page only (reset, forgot and invite pages follow the theme but have no switch)
   const card = document.querySelector(".login-card");
-  if (card) card.insertBefore(makeSwitch("in-login"), card.firstChild);
+  if (card && document.body.dataset.page === "login") card.insertBefore(makeSwitch("in-login"), card.firstChild);
 
   // admin account menu (phone): shows name, Change password and Logout
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
