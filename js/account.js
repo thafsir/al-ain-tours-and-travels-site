@@ -63,10 +63,18 @@
       const email = $("#email").value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alertBox("Enter a valid email address.");
       $("#go").disabled = true;
+      let r = null;
       try {
-        await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ action: "reset", email }) });
-      } catch (_) { /* answer is the same either way */ }
-      show("state-done");
+        const res = await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ action: "reset", email }) });
+        r = await res.json().catch(() => null);
+      } catch (_) { r = { ok: false, reason: "network" }; }
+      $("#go").disabled = false;
+      if (r && r.reason === "account_not_found") return alertBox("No account was found for this email address. Check the spelling, or ask your admin to send you an invitation.");
+      if (r && r.reason === "invite_pending") return alertBox("Your account is not set up yet. Open the invitation email and choose your username and password first.");
+      if (r && r.reason === "mail_failed") return alertBox("We could not send the email just now. Please try again in a few minutes.");
+      if (r && r.reason === "network") return alertBox("Could not reach the server. Check your internet connection and try again.");
+      if (r && r.ok) return show("state-done");
+      alertBox("Something went wrong. Please try again.");
     });
   }
 })();

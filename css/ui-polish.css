@@ -208,3 +208,15 @@ html[data-theme="dark"] .stat,html[data-theme="dark"] .stat b{color:#f1f3ff}
 html[data-theme="dark"] .stat-ic{background:#22286a;color:#dfe3ff}
 html[data-theme="dark"] .stat.unread .stat-ic{background:#4a1a24;color:#ffb3ba}
 html[data-theme="dark"] .stat.read .stat-ic{background:#143a26;color:#9ff0bb}
+
+/* ===== Confirmation badge (animated ring and tick) ===== */
+.ok-badge{width:88px;height:88px;margin:0 0 22px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#e9fbef,#cdf5da);box-shadow:0 0 0 10px rgba(18,115,58,.08),0 18px 36px -18px rgba(18,115,58,.6);animation:badge-pop .55s cubic-bezier(.22,.8,.24,1) both}
+.ok-badge svg{width:56px;height:56px;overflow:visible}
+.ok-ring{fill:none;stroke:#12733a;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:152;stroke-dashoffset:152;opacity:.35;animation:ring-draw .9s .1s cubic-bezier(.65,0,.35,1) forwards}
+.ok-check{fill:none;stroke:#12733a;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:check-draw .5s .55s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes badge-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ring-draw{to{stroke-dashoffset:0}}
+@keyframes check-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ok-badge,.ok-ring,.ok-check{animation:none;stroke-dashoffset:0}}
+html[data-theme="dark"] .ok-badge{background:radial-gradient(circle at 30% 25%,#1c4a31,#143a26);box-shadow:0 0 0 10px rgba(159,240,187,.06),0 18px 36px -18px rgba(0,0,0,.8)}
+html[data-theme="dark"] .ok-ring,html[data-theme="dark"] .ok-check{stroke:#9ff0bb}
