@@ -184,3 +184,27 @@ html[data-theme="dark"] .side-logo{background:#fff}
   html:has(body.admin[data-page="login"]),body.admin[data-page="login"]{background:#fff!important}
   html[data-theme="dark"]:has(body.admin[data-page="login"]),html[data-theme="dark"] body.admin[data-page="login"]{background:#161b4d!important}
 }
+
+/* ===== Dark mode fixes: rates strip, sidebar links and enquiry text ===== */
+html[data-theme="dark"] .fx-banner{background:linear-gradient(100deg,#1c2270,#0f1447)!important;color:#fff}
+html[data-theme="dark"] .fx-item .fx-rate{color:#ffd9d9}
+html[data-theme="dark"] .fx-label{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .side-nav a{color:#c9cef6}
+html[data-theme="dark"] .side-nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+html[data-theme="dark"] .side-nav a.on{background:#fff;color:#14187a}
+html[data-theme="dark"] .side-nav a.on .ic-b{color:#e5242b}
+html[data-theme="dark"] .side-nav a.on span,html[data-theme="dark"] .side-nav a.on{font-weight:700}
+html[data-theme="dark"] .side-logo{background:#fff}
+html[data-theme="dark"] .side-foot .me b{color:#fff}
+html[data-theme="dark"] .side-foot .me small{color:#aeb4ee}
+html[data-theme="dark"] .side .btn-out{color:#e6e9ff;border-color:rgba(255,255,255,.35)}
+html[data-theme="dark"] .side .btn-out:hover{background:rgba(255,255,255,.12);color:#fff}
+html[data-theme="dark"] .page-head p,html[data-theme="dark"] .empty-state,html[data-theme="dark"] .empty-state span{color:#a9b0e3}
+html[data-theme="dark"] .empty-state b{color:#f1f3ff}
+html[data-theme="dark"] .es-ic{background:#22286a;color:#dfe3ff}
+html[data-theme="dark"] .toolbar .seg{background:#101440}
+html[data-theme="dark"] .toolbar .tab.on{background:#2a3180;color:#fff}
+html[data-theme="dark"] .stat,html[data-theme="dark"] .stat b{color:#f1f3ff}
+html[data-theme="dark"] .stat-ic{background:#22286a;color:#dfe3ff}
+html[data-theme="dark"] .stat.unread .stat-ic{background:#4a1a24;color:#ffb3ba}
+html[data-theme="dark"] .stat.read .stat-ic{background:#143a26;color:#9ff0bb}
