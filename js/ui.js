@@ -53,7 +53,7 @@
     document.body.appendChild(menu);
     menu.querySelector(".prof-theme").appendChild(makeSwitch("in-menu"));
     side.appendChild(btn);
-    if (!foot.querySelector(".theme-switch")) foot.insertBefore(makeSwitch("in-side"), foot.firstChild);
+    paintAvatars(cachedAvatar());
     const close = () => { menu.classList.remove("open"); setTimeout(() => { menu.hidden = true; }, 260); };
     btn.addEventListener("click", () => { menu.hidden = false; requestAnimationFrame(() => menu.classList.add("open")); });
     menu.addEventListener("click", (e) => {
@@ -64,8 +64,39 @@
       if (target) target.click();
     });
   };
+  // profile photo: shown in the sidebar and account menu instead of the initial
+  const cachedAvatar = () => sessionStorage.getItem("alain_avatar") || "";
+  const paintAvatars = (src) => {
+    const init = (sessionStorage.getItem("alain_me_name") || "?").trim().charAt(0).toUpperCase() || "?";
+    document.querySelectorAll(".side .av, .side .prof-btn, .prof-av").forEach((el) => {
+      const key = (src || "") + "|" + init;
+      if (el.dataset.av === key) return;
+      el.dataset.av = key;
+      el.innerHTML = src ? `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : esc(init);
+    });
+  };
+  const tokenNow = () => { try { return (JSON.parse(sessionStorage.getItem("alain_admin") || "null") || {}).token || null; } catch (_) { return null; } };
+  const refreshAvatar = async () => {
+    const t = tokenNow(); const cfg = window.AL_AIN_CONFIG;
+    if (!t || !cfg) return;
+    try {
+      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/profile_get`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ p_token: t }) });
+      const p = await res.json();
+      if (p && typeof p === "object" && "display_name" in p) {
+        sessionStorage.setItem("alain_avatar", p.avatar || ""); sessionStorage.setItem("alain_me_name", p.display_name || "");
+        paintAvatars(p.avatar || null);
+      }
+    } catch (_) { /* keep what is shown */ }
+  };
+  // one switch at the top right of every logged-in page (desktop); phones use the account menu instead
+  const hasSide = document.querySelector(".side");
+  if (hasSide) {
+    const top = makeSwitch("in-top");
+    document.body.appendChild(top);
+  }
   document.querySelectorAll(".side").forEach((side) => {
     buildProfile(side);
-    new MutationObserver(() => buildProfile(side)).observe(side, { childList: true, subtree: true });
+    new MutationObserver(() => { buildProfile(side); paintAvatars(cachedAvatar()); }).observe(side, { childList: true, subtree: true });
   });
+  if (hasSide) { paintAvatars(cachedAvatar()); refreshAvatar(); }
 })();

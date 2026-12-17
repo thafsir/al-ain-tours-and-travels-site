@@ -21,6 +21,9 @@
     history: P('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'),
     left: P('<path d="M15 18l-6-6 6-6"/>'),
     right: P('<path d="M9 18l6-6-6-6"/>'),
+    user: P('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+    key: P('<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16 7l3 3M14 9l2 2"/>'),
+    camera: P('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
     logout: P('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
     alert: P('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>'),
     globe: P('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'),
@@ -62,6 +65,7 @@
     { href: "../salary/", label: "Salary", icon: "wallet", roles: ["admin"], id: "salary" },
     { href: "../payslips/", label: "Payslips", icon: "wallet", roles: ["admin", "manager", "staff"], id: "payslips" },
     { href: "../activity/", label: "Activity", icon: "list", roles: ["admin"], id: "activity" },
+    { href: "../profile/", label: "My profile", icon: "user", roles: ["admin", "manager", "staff"], id: "profile" },
   ];
   const ROLE = { admin: "Admin", manager: "Manager", staff: "Staff" };
   function renderShell(s, page) {
@@ -421,8 +425,146 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
     render();
   }
 
+
+  /* ============ MY PROFILE (everyone) ============ */
+  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-");
+  function resizeImage(file, size = 256) {
+    return new Promise((resolve, reject) => {
+      if (!/^image\/(jpeg|png)$/.test(file.type)) return reject(new Error("type"));
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas"); c.width = c.height = size;
+          const ctx = c.getContext("2d");
+          const m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = (img.height - m) / 2;
+          ctx.drawImage(img, sx, sy, m, m, 0, 0, size, size);
+          let q = 0.86, out = c.toDataURL("image/jpeg", q);
+          while (out.length > 110000 && q > 0.4) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+          resolve(out);
+        };
+        img.onerror = () => reject(new Error("image"));
+        img.src = rd.result;
+      };
+      rd.onerror = () => reject(new Error("read"));
+      rd.readAsDataURL(file);
+    });
+  }
+  async function profilePage() {
+    const s = await guard("profile"); if (!s) return;
+    const app = $("#app");
+    app.innerHTML = `<div class="page-head"><div><h1>My profile</h1><p>Your details, employment and salary. You can update your own contact details and photo here.</p></div></div>
+      <div class="pf-grid">
+        <section class="pf-hero hr-card">
+          <div class="pf-avatar" id="pf-av"><span id="pf-initial"></span></div>
+          <input type="file" id="pf-file" accept="image/jpeg,image/png" hidden>
+          <div class="pf-photo-btns"><button class="btn btn-sm btn-navy" id="pf-pick" type="button">${ICON.camera}Change photo</button><button class="btn btn-sm btn-ghost" id="pf-remove" type="button" hidden>Remove</button></div>
+          <h2 id="pf-name"></h2><span class="rolepill" id="pf-role"></span><p class="muted" id="pf-user"></p>
+          <p class="sm" id="pf-joined"></p>
+          <div class="pf-security"><b>Security</b><p class="sm">Change your password. You stay signed in on this device.</p><button class="btn btn-out btn-block" id="pf-pw" type="button">${ICON.key}Change password</button></div>
+        </section>
+        <div class="pf-side">
+          <form class="hr-card" id="pf-form" novalidate>
+            <h3>Personal details</h3>
+            <div class="two">
+              <div class="field"><label for="pf-display">Full name</label><input id="pf-display" maxlength="60"><small class="err" data-for="display_name"></small></div>
+              <div class="field"><label for="pf-username">Username</label><input id="pf-username" maxlength="60" autocapitalize="none" spellcheck="false"><small class="err" data-for="username"></small></div>
+              <div class="field"><label for="pf-email">Email</label><input id="pf-email" type="email" maxlength="254" autocapitalize="none"><small class="err" data-for="email"></small></div>
+              <div class="field"><label for="pf-phone">Phone</label><input id="pf-phone" type="tel" maxlength="20"><small class="err" data-for="phone"></small></div>
+            </div>
+            <p class="alert" id="pf-err" role="alert" hidden></p>
+            <div class="pf-actions"><button class="btn btn-navy" id="pf-save" type="submit"><span class="label">Save changes</span></button></div>
+          </form>
+          <div class="pf-two">
+            <div class="hr-card"><h3>Employment</h3><dl class="pf-dl" id="pf-emp"></dl></div>
+            <div class="hr-card"><h3>Salary</h3><dl class="pf-dl" id="pf-sal"></dl><a class="btn btn-sm btn-ghost" href="../payslips/">${ICON.wallet}View payslips</a></div>
+          </div>
+        </div>
+      </div>
+      <dialog id="pwdlg" aria-labelledby="pw-title"><form id="pwform" novalidate>
+        <div class="dlg-head"><span class="dlg-ic"><i>${ICON.key}</i></span><div class="dlg-title"><h2 id="pw-title">Change password</h2><p>Use at least 8 characters, with a letter and a number</p></div><button class="x" id="pw-x" type="button" aria-label="Close">${ICON.close}</button></div>
+        <div class="dlg-body">
+          <div class="field"><label for="pw-old">Current password</label><input id="pw-old" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" autocomplete="new-password"></div>
+          <div class="field"><label for="pw-new2">Confirm new password</label><input id="pw-new2" type="password" autocomplete="new-password"></div>
+          <p class="alert" id="pw-err" role="alert" hidden></p>
+        </div>
+        <div class="dlg-foot"><button class="btn btn-out" id="pw-cancel" type="button">Cancel</button><button class="btn btn-navy" id="pw-save" type="submit"><span class="label">Update password</span></button></div>
+      </form></dialog>`;
+    let me = null;
+    const ERR = { invalid_username: "Use 3 to 60 letters, numbers, dots, dashes or underscores.", invalid_name: "Enter your full name (2 to 60 characters).",
+      invalid_email: "Enter a valid email address.", invalid_phone: "Enter a valid phone number, or leave it empty.", username_taken: "That username is already taken.", email_in_use: "That email is already used by another account." };
+    function setAvatar(src) {
+      const el = $("#pf-av");
+      el.innerHTML = src ? `<img src="${src}" alt="Your profile photo">` : `<span>${esc((me.display_name || "?").trim().charAt(0).toUpperCase())}</span>`;
+      $("#pf-remove").hidden = !src;
+    }
+    function paint(p) {
+      me = p;
+      setAvatar(p.avatar);
+      $("#pf-name").textContent = p.display_name; $("#pf-role").textContent = ROLE[p.role] || p.role; $("#pf-role").className = "rolepill " + p.role;
+      $("#pf-user").textContent = "@" + p.username; $("#pf-joined").textContent = "Member since " + fmtDate(p.created_at);
+      $("#pf-display").value = p.display_name || ""; $("#pf-username").value = p.username || ""; $("#pf-email").value = p.email || ""; $("#pf-phone").value = p.phone || "";
+      $("#pf-emp").innerHTML = `<dt>Role</dt><dd>${esc(ROLE[p.role] || p.role)}</dd><dt>Reports to</dt><dd>${p.manager_name ? esc(p.manager_name) : '<span class="muted">No manager</span>'}</dd><dt>Paid leave / month</dt><dd>${Number(p.leave_quota || 0)} day(s)</dd><dt>Joined</dt><dd>${fmtDate(p.created_at)}</dd>`;
+      const sal = p.salary;
+      $("#pf-sal").innerHTML = sal ? `<dt>Monthly salary</dt><dd><b>${"₹" + Number(sal.monthly_salary).toLocaleString("en-IN")}</b></dd><dt>Effective from</dt><dd>${fmtDate(sal.effective_from)}</dd><dt>Payslips</dt><dd>${Number(p.payslips || 0)}</dd>` : `<dt>Monthly salary</dt><dd class="muted">Not set yet</dd>`;
+      sessionStorage.setItem("alain_avatar", p.avatar || ""); sessionStorage.setItem("alain_me_name", p.display_name || "");
+    }
+    try { paint(await call("profile_get")); } catch (_) { app.insertAdjacentHTML("afterbegin", `<p class="alert">Could not load your profile. Please refresh.</p>`); return; }
+    // photo
+    $("#pf-pick").addEventListener("click", () => $("#pf-file").click());
+    $("#pf-file").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      try {
+        const data = await resizeImage(f);
+        await call("profile_set_avatar", { p_avatar: data });
+        me.avatar = data; setAvatar(data); sessionStorage.setItem("alain_avatar", data); toast("Profile photo updated");
+      } catch (err) { toast(err.message === "type" ? "Use a JPG or PNG image" : "Could not use that photo. Try another image.", true); }
+    });
+    $("#pf-remove").addEventListener("click", async () => {
+      try { await call("profile_set_avatar", { p_avatar: "" }); me.avatar = null; setAvatar(null); sessionStorage.setItem("alain_avatar", ""); toast("Photo removed"); }
+      catch (_) { toast("Could not remove the photo", true); }
+    });
+    // details
+    $("#pf-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = $("#pf-err"); err.hidden = true; $$(".err", $("#pf-form")).forEach((x) => (x.textContent = ""));
+      const body = { p_username: $("#pf-username").value.trim().toLowerCase(), p_display_name: $("#pf-display").value.trim(), p_email: $("#pf-email").value.trim().toLowerCase(), p_phone: $("#pf-phone").value.trim() };
+      $("#pf-save").disabled = true;
+      try {
+        await call("profile_update", body);
+        paint(await call("profile_get")); sessionStorage.setItem("alain_me_name", me.display_name); toast("Profile saved");
+      } catch (ex) {
+        const key = Object.keys(ERR).find((k) => String(ex.message).includes(k));
+        const msg = key ? ERR[key] : "Could not save. Please try again.";
+        err.textContent = msg; err.hidden = false;
+        const field = key === "invalid_username" || key === "username_taken" ? "username" : key === "invalid_email" || key === "email_in_use" ? "email" : key === "invalid_phone" ? "phone" : key === "invalid_name" ? "display_name" : null;
+        if (field) { const n = document.querySelector(`#pf-form [data-for="${field}"]`); if (n) n.textContent = msg; }
+      }
+      $("#pf-save").disabled = false;
+    });
+    // password
+    const pd = $("#pwdlg"), pf = $("#pwform");
+    $("#pf-pw").addEventListener("click", () => { pf.reset(); $("#pw-err").hidden = true; pd.showModal(); });
+    $("#pw-x").addEventListener("click", () => closeDlg(pd)); $("#pw-cancel").addEventListener("click", () => closeDlg(pd));
+    pf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const o = $("#pw-old").value, n = $("#pw-new").value, err = $("#pw-err"); err.hidden = true;
+      if (!o) return (err.textContent = "Enter your current password.", err.hidden = false);
+      if (n !== $("#pw-new2").value) return (err.textContent = "The new passwords do not match.", err.hidden = false);
+      $("#pw-save").disabled = true;
+      try {
+        const r = await call("change_password", { p_old: o, p_new: n });
+        if (r && r.ok) { closeDlg(pd); toast("Password updated"); }
+        else { err.textContent = r && r.error === "wrong_password" ? "Your current password is incorrect." : "The new password is too weak (8+ characters, a letter and a number)."; err.hidden = false; }
+      } catch (_) { err.textContent = "Could not update the password. Please try again."; err.hidden = false; }
+      $("#pw-save").disabled = false;
+    });
+  }
+
   const page = document.body.dataset.page;
   if (page === "attendance") attendancePage();
   if (page === "salary") salaryPage();
   if (page === "payslips") payslipsPage();
+  if (page === "profile") profilePage();
 })();
