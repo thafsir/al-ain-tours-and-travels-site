@@ -155,11 +155,20 @@
     try {
       const res = await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || "failed");
+      if (!res.ok || !data.ok) { const e = new Error(data.error || "failed"); e.detail = (data.detail || "") + " " + (data.step || ""); throw e; }
       close(); toast("Invitation sent to " + email);
     } catch (err) {
       const code = String(err.message || "");
-      show(/email_in_use/.test(code) ? EMAIL_MSG : /invalid_email/.test(code) ? "Enter a valid email address." : /mail_failed/.test(code) ? "The invitation was saved, but the email could not be sent. Check the email service settings." : "Could not send the invitation. Please try again.");
+      err.detail = err.detail || "";
+      const detail = String(err.detail || "");
+      show(/email_in_use/.test(code) ? EMAIL_MSG
+        : /invalid_email/.test(code) ? "Enter a valid email address."
+        : /unauthorized/.test(code) ? "Your session has ended. Sign in again and retry."
+        : /mail_not_configured/.test(code) ? "Email is not set up yet: the Brevo key or sender is missing in Supabase secrets."
+        : /mail_failed_40[13]/.test(detail) ? "Brevo rejected the key. Check BREVO_API_KEY in Supabase secrets."
+        : /mail_failed_400/.test(detail) ? "Brevo rejected the sender. Check that MAIL_FROM_EMAIL is verified in Brevo."
+        : /mail_failed/.test(code) ? "The email could not be sent. Check Brevo settings, then try again."
+        : "Could not send the invitation (" + (code || "unknown") + "). Please try again.");
     }
     btn.disabled = false;
   });
