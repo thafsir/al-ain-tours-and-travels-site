@@ -124,6 +124,21 @@
     invDlg.showModal();
   });
   f2("inv-x").addEventListener("click", close); f2("inv-cancel").addEventListener("click", close);
+  // check the email as soon as the admin leaves the field
+  const EMAIL_MSG = "This email already belongs to an account or a pending invitation. Use a different email.";
+  let emailTaken = false;
+  const emailNote = () => { let n = document.getElementById("inv-email-note"); if (!n) { n = document.createElement("small"); n.id = "inv-email-note"; n.className = "err"; n.style.display = "block"; f2("inv_email").parentNode.appendChild(n); } return n; };
+  async function checkEmail() {
+    const email = f2("inv_email").value.trim().toLowerCase();
+    emailTaken = false; emailNote().textContent = ""; f2("inv_email").classList.remove("invalid");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+    try {
+      const r = await rpc("staff_email_taken", { p_email: email });
+      if (r && r.taken) { emailTaken = true; emailNote().textContent = EMAIL_MSG; f2("inv_email").classList.add("invalid"); }
+    } catch (_) { /* the server check on send still applies */ }
+  }
+  f2("inv_email").addEventListener("blur", checkEmail);
+  f2("inv_email").addEventListener("input", () => { emailTaken = false; emailNote().textContent = ""; f2("inv_email").classList.remove("invalid"); });
   f2("invform").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = f2("inv-err"); const show = (m) => { err.textContent = m; err.hidden = false; };
@@ -131,6 +146,7 @@
     const email = f2("inv_email").value.trim().toLowerCase(), name = f2("inv_name").value.trim();
     if (name.length < 2) return show("Enter the person's name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show("Enter a valid email address.");
+    if (emailTaken) return show(EMAIL_MSG);
     const sal = f2("inv_salary").value;
     const body = { action: "invite", token: (JSON.parse(sessionStorage.getItem(KEY) || "{}")).token, email, name, role: f2("inv_role").value,
       manager_id: f2("inv_role").value === "staff" ? (f2("inv_manager").value || null) : null,
@@ -141,7 +157,10 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "failed");
       close(); toast("Invitation sent to " + email);
-    } catch (_) { show("Could not send the invitation. Check the email is not already in use, then try again."); }
+    } catch (err) {
+      const code = String(err.message || "");
+      show(/email_in_use/.test(code) ? EMAIL_MSG : /invalid_email/.test(code) ? "Enter a valid email address." : /mail_failed/.test(code) ? "The invitation was saved, but the email could not be sent. Check the email service settings." : "Could not send the invitation. Please try again.");
+    }
     btn.disabled = false;
   });
 })();
