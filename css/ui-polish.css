@@ -236,3 +236,12 @@ html[data-theme="dark"] .theme-switch.in-top .ts-text{color:#e8ebff}
 .theme-switch.in-top .ts-text{color:#14187a}
 @media(max-width:860px){.theme-switch.in-top{display:none}}
 .theme-switch.in-side{display:none!important}
+
+/* ===== Profile photo everywhere, profile link, aligned profile page ===== */
+.me-link{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:inherit;text-decoration:none;transition:background .2s}
+.me-link:hover{background:rgba(255,255,255,.16)}
+.side .av{overflow:hidden;flex:none}
+.side .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.prof-item{display:flex;align-items:center;width:100%;min-height:54px;padding:0 6px;border:0;background:none;font:700 1rem var(--f-body);color:#161a3a;text-align:left;border-radius:14px;cursor:pointer;text-decoration:none}
+.prof-item:active{background:#f1f3fb}
+@media(max-width:860px){.side .prof-btn img{width:100%;height:100%;object-fit:cover;border-radius:50%}}

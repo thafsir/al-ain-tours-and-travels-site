@@ -8,7 +8,7 @@
     if (!role) return;
     nav.dataset.hr = "1";
     const cur = location.pathname.split("/").filter(Boolean)[0];
-    const items = [["attendance", "Attendance", "calendar", ["admin", "manager", "staff"]], ["salary", "Salary", "wallet", ["admin"]], ["payslips", "Payslips", "wallet", ["admin", "manager", "staff"]], ["profile", "My profile", "user", ["admin", "manager", "staff"]]];
+    const items = [["attendance", "Attendance", "calendar", ["admin", "manager", "staff"]], ["salary", "Salary", "wallet", ["admin"]], ["payslips", "Payslips", "wallet", ["admin", "manager", "staff"]]];
     const ICON = {
       user: '<svg class="ic-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
       calendar: '<svg class="ic-b" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',

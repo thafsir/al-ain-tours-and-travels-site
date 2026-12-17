@@ -58,7 +58,6 @@
     catch (e) { if (e.unauthorized) { session.clear(); location.replace("../session-expired/"); } throw e; }
   }
   const NAV = [
-    { href: "../profile/", label: "My profile", icon: "user", roles: ["admin", "manager", "staff"], id: "profile" },
     { href: "../enquiries/", label: "Enquiries", icon: "inbox", roles: ["admin", "manager", "staff"], id: "enquiries" },
     { href: "../wu-customers/", label: "WU Customers", icon: "users", roles: ["admin", "manager", "staff"], id: "wu-customers" },
     { href: "../staff/", label: "Staff", icon: "shield", roles: ["admin", "manager"], id: "staff" },
@@ -72,7 +71,7 @@
     const side = $(".side"); if (!side) return;
     side.innerHTML = `<a class="side-logo" href="../enquiries/" aria-label="Al Ain Tours &amp; Travels admin"><img src="../public/images/logo.png" alt="Al Ain Tours &amp; Travels" width="78" height="52"></a>
       <nav class="side-nav" aria-label="Admin">${NAV.filter((n) => n.roles.includes(s.role)).map((n) => `<a href="${n.href}" ${n.id === page ? 'class="on" aria-current="page"' : ""}>${ICON[n.icon]}${n.id === "staff" && s.role === "manager" ? "My team" : n.label}</a>`).join("")}</nav>
-      <div class="side-foot"><div class="me"><span class="av">${esc((s.name || "?").trim().charAt(0).toUpperCase())}</span><div><b>${esc(s.name)}</b><small>${esc(ROLE[s.role] || s.role)}</small></div></div>
+      <div class="side-foot"><a class="me me-link" href="../profile/" aria-label="Open my profile"><span class="av">${(() => { const ph = sessionStorage.getItem("alain_avatar"); return ph ? `<img src="${ph}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : esc((s.name || "?").trim().charAt(0).toUpperCase()); })()}</span><div><b>${esc(s.name)}</b><small>${esc(ROLE[s.role] || s.role)}</small></div></a>
       <button class="btn btn-sm btn-out" data-logout type="button">${ICON.logout}Logout</button></div>`;
     $("[data-logout]", side).addEventListener("click", async () => { try { await rpc("admin_logout", { p_token: s.token }); } catch (_) { /* ignore */ } session.clear(); location.replace("../login/"); });
   }

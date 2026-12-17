@@ -48,6 +48,7 @@
     menu.innerHTML = `<div class="prof-sheet" role="dialog" aria-label="Account">
       <div class="prof-who"><span class="prof-av">${esc(initial)}</span><div><b>${esc(name)}</b><small>${esc(role)}</small></div></div>
       <div class="prof-theme"></div>
+      <a class="prof-item" href="../profile/">My profile</a>
       ${hasPw ? '<button type="button" class="prof-item" data-act="pw">Change password</button>' : ""}
       <button type="button" class="prof-item danger" data-act="out">Logout</button></div>`;
     document.body.appendChild(menu);
@@ -58,7 +59,7 @@
     btn.addEventListener("click", () => { menu.hidden = false; requestAnimationFrame(() => menu.classList.add("open")); });
     menu.addEventListener("click", (e) => {
       if (e.target === menu) return close();
-      const it = e.target.closest(".prof-item"); if (!it) return;
+      const it = e.target.closest("button.prof-item"); if (!it) return;
       close();
       const target = it.dataset.act === "pw" ? document.querySelector("[data-pw]") : document.querySelector("[data-logout]");
       if (target) target.click();
@@ -94,9 +95,21 @@
     const top = makeSwitch("in-top");
     document.body.appendChild(top);
   }
+  const linkMe = (side) => {
+    const me = side.querySelector(".side-foot .me");
+    if (me && !me.closest("a")) {
+      const a = document.createElement("a");
+      a.href = "../profile/"; a.className = "me me-link"; a.setAttribute("aria-label", "Open my profile");
+      me.parentNode.insertBefore(a, me); a.appendChild(me);
+    }
+  };
   document.querySelectorAll(".side").forEach((side) => {
     buildProfile(side);
-    new MutationObserver(() => { buildProfile(side); paintAvatars(cachedAvatar()); }).observe(side, { childList: true, subtree: true });
+    linkMe(side);
+    new MutationObserver(() => { linkMe(side); buildProfile(side); paintAvatars(cachedAvatar()); }).observe(side, { childList: true, subtree: true });
   });
-  if (hasSide) { paintAvatars(cachedAvatar()); refreshAvatar(); }
+  if (hasSide) {
+    paintAvatars(cachedAvatar()); refreshAvatar();
+    let tries = 0; const timer = setInterval(() => { paintAvatars(cachedAvatar()); if (++tries > 40) clearInterval(timer); }, 250);
+  }
 })();

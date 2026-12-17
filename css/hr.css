@@ -135,3 +135,13 @@ dialog.wide{width:min(900px,calc(100% - 24px))}
 .pf-fs[disabled] input:focus{box-shadow:none}
 .pf-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .pf-actions[hidden]{display:none}
+
+/* profile page: columns line up; the security card fills the left, the right column fills the height */
+.pf-grid{align-items:stretch}
+.pf-side{display:flex;flex-direction:column;gap:18px}
+.pf-two{flex:1 1 auto}
+.pf-two .hr-card{height:100%}
+.pf-hero{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.pf-hero .pf-security{margin-top:auto}
+@media(max-width:1020px){.pf-hero .pf-security{margin-top:14px}}
+@media(max-width:860px){.pf-two{grid-template-columns:1fr}.pf-side{gap:14px}.pf-hero{padding:20px 16px}.pf-avatar{width:104px;height:104px}.pf-hero h2{font-size:1.15rem}}
