@@ -126,3 +126,12 @@ dialog.wide{width:min(900px,calc(100% - 24px))}
 .pf-actions{display:flex;justify-content:flex-end;margin-top:6px}
 @media(max-width:1020px){.pf-grid{grid-template-columns:1fr}.pf-hero{grid-template-columns:auto;}}
 @media(max-width:860px){.pf-two{grid-template-columns:1fr}.pf-grid{gap:14px}.pf-avatar{width:112px;height:112px;font-size:2.2rem}.pf-actions .btn{width:100%}}
+
+/* profile: edit mode */
+.pf-cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.pf-cardhead h3{margin:0}
+.pf-fs{border:0;padding:0;margin:0;min-width:0}
+.pf-fs[disabled] input{background:#f6f7fc;border-color:#eceffa;color:var(--ink);cursor:default}
+.pf-fs[disabled] input:focus{box-shadow:none}
+.pf-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.pf-actions[hidden]{display:none}

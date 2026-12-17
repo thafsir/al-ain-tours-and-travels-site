@@ -58,6 +58,7 @@
     catch (e) { if (e.unauthorized) { session.clear(); location.replace("../session-expired/"); } throw e; }
   }
   const NAV = [
+    { href: "../profile/", label: "My profile", icon: "user", roles: ["admin", "manager", "staff"], id: "profile" },
     { href: "../enquiries/", label: "Enquiries", icon: "inbox", roles: ["admin", "manager", "staff"], id: "enquiries" },
     { href: "../wu-customers/", label: "WU Customers", icon: "users", roles: ["admin", "manager", "staff"], id: "wu-customers" },
     { href: "../staff/", label: "Staff", icon: "shield", roles: ["admin", "manager"], id: "staff" },
@@ -65,7 +66,6 @@
     { href: "../salary/", label: "Salary", icon: "wallet", roles: ["admin"], id: "salary" },
     { href: "../payslips/", label: "Payslips", icon: "wallet", roles: ["admin", "manager", "staff"], id: "payslips" },
     { href: "../activity/", label: "Activity", icon: "list", roles: ["admin"], id: "activity" },
-    { href: "../profile/", label: "My profile", icon: "user", roles: ["admin", "manager", "staff"], id: "profile" },
   ];
   const ROLE = { admin: "Admin", manager: "Manager", staff: "Staff" };
   function renderShell(s, page) {
@@ -465,15 +465,15 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
         </section>
         <div class="pf-side">
           <form class="hr-card" id="pf-form" novalidate>
-            <h3>Personal details</h3>
-            <div class="two">
+            <div class="pf-cardhead"><h3>Personal details</h3><button class="btn btn-sm btn-ghost" id="pf-edit" type="button">${ICON.edit}Edit details</button></div>
+            <fieldset class="pf-fs" id="pf-fs" disabled><div class="two">
               <div class="field"><label for="pf-display">Full name</label><input id="pf-display" maxlength="60"><small class="err" data-for="display_name"></small></div>
               <div class="field"><label for="pf-username">Username</label><input id="pf-username" maxlength="60" autocapitalize="none" spellcheck="false"><small class="err" data-for="username"></small></div>
               <div class="field"><label for="pf-email">Email</label><input id="pf-email" type="email" maxlength="254" autocapitalize="none"><small class="err" data-for="email"></small></div>
               <div class="field"><label for="pf-phone">Phone</label><input id="pf-phone" type="tel" maxlength="20"><small class="err" data-for="phone"></small></div>
-            </div>
+            </div></fieldset>
             <p class="alert" id="pf-err" role="alert" hidden></p>
-            <div class="pf-actions"><button class="btn btn-navy" id="pf-save" type="submit"><span class="label">Save changes</span></button></div>
+            <div class="pf-actions" id="pf-actions" hidden><button class="btn btn-out" id="pf-cancel" type="button">Cancel</button><button class="btn btn-navy" id="pf-save" type="submit"><span class="label">Save changes</span></button></div>
           </form>
           <div class="pf-two">
             <div class="hr-card"><h3>Employment</h3><dl class="pf-dl" id="pf-emp"></dl></div>
@@ -525,7 +525,11 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
       try { await call("profile_set_avatar", { p_avatar: "" }); me.avatar = null; setAvatar(null); sessionStorage.setItem("alain_avatar", ""); toast("Photo removed"); }
       catch (_) { toast("Could not remove the photo", true); }
     });
-    // details
+    // details: read-only until Edit is pressed
+    const fs = $("#pf-fs"), acts = $("#pf-actions");
+    const editing = (on) => { fs.disabled = !on; acts.hidden = !on; $("#pf-edit").hidden = on; $("#pf-err").hidden = true; if (!on) { $$(".err", $("#pf-form")).forEach((x) => (x.textContent = "")); } };
+    $("#pf-edit").addEventListener("click", () => { editing(true); $("#pf-display").focus(); });
+    $("#pf-cancel").addEventListener("click", () => { paint(me); editing(false); });
     $("#pf-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const err = $("#pf-err"); err.hidden = true; $$(".err", $("#pf-form")).forEach((x) => (x.textContent = ""));
@@ -533,7 +537,7 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
       $("#pf-save").disabled = true;
       try {
         await call("profile_update", body);
-        paint(await call("profile_get")); sessionStorage.setItem("alain_me_name", me.display_name); toast("Profile saved");
+        paint(await call("profile_get")); sessionStorage.setItem("alain_me_name", me.display_name); editing(false); toast("Profile saved");
       } catch (ex) {
         const key = Object.keys(ERR).find((k) => String(ex.message).includes(k));
         const msg = key ? ERR[key] : "Could not save. Please try again.";

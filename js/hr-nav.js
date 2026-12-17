@@ -19,7 +19,7 @@
       const a = document.createElement("a");
       a.href = `../${id}/`; a.innerHTML = ICON[icon] + label;
       if (cur === id) { a.className = "on"; a.setAttribute("aria-current", "page"); }
-      nav.insertBefore(a, id === "profile" ? null : anchor);
+      nav.insertBefore(a, id === "profile" ? nav.firstChild : anchor);
     });
   };
   new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
