@@ -99,7 +99,7 @@
     const me = side.querySelector(".side-foot .me");
     if (me && !me.closest("a")) {
       const a = document.createElement("a");
-      a.href = "../profile/"; a.className = "me me-link"; a.setAttribute("aria-label", "Open my profile");
+      a.href = "../profile/"; a.className = "me-wrap"; a.setAttribute("aria-label", "Open my profile");
       me.parentNode.insertBefore(a, me); a.appendChild(me);
     }
   };
