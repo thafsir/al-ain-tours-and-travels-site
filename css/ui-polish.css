@@ -220,3 +220,11 @@ html[data-theme="dark"] .stat.read .stat-ic{background:#143a26;color:#9ff0bb}
 @media (prefers-reduced-motion:reduce){.ok-badge,.ok-ring,.ok-check{animation:none;stroke-dashoffset:0}}
 html[data-theme="dark"] .ok-badge{background:radial-gradient(circle at 30% 25%,#1c4a31,#143a26);box-shadow:0 0 0 10px rgba(159,240,187,.06),0 18px 36px -18px rgba(0,0,0,.8)}
 html[data-theme="dark"] .ok-ring,html[data-theme="dark"] .ok-check{stroke:#9ff0bb}
+
+/* ===== Night mode switch on the logged-in pages ===== */
+.theme-switch.in-side{margin:0 0 4px;color:#e6e9ff;font-size:.86rem;width:100%;justify-content:flex-start}
+.theme-switch.in-side .ts-text{color:#e6e9ff}
+.theme-switch.in-menu{margin:4px 0 10px;width:100%;justify-content:flex-start;color:#161a3a}
+.prof-theme{border-top:1px solid #e5e8f5;padding-top:8px}
+@media(min-width:861px){.prof-theme{display:none}}
+@media(max-width:860px){.theme-switch.in-side{display:none}}

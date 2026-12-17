@@ -32,9 +32,8 @@
   // website header
   const navCta = document.querySelector(".site-header .nav-cta");
   if (navCta) navCta.parentNode.insertBefore(makeSwitch("in-header"), navCta);
-  // login page only (reset, forgot and invite pages follow the theme but have no switch)
-  const card = document.querySelector(".login-card");
-  if (card && document.body.dataset.page === "login") card.insertBefore(makeSwitch("in-login"), card.firstChild);
+  // logged-in admin pages: in the sidebar on desktop, and in the account menu on phones.
+  // The login, reset, forgot and invite pages follow the theme but have no switch.
 
   // admin account menu (phone): shows name, Change password and Logout
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -48,10 +47,13 @@
     const hasPw = !!document.querySelector("[data-pw]");
     menu.innerHTML = `<div class="prof-sheet" role="dialog" aria-label="Account">
       <div class="prof-who"><span class="prof-av">${esc(initial)}</span><div><b>${esc(name)}</b><small>${esc(role)}</small></div></div>
+      <div class="prof-theme"></div>
       ${hasPw ? '<button type="button" class="prof-item" data-act="pw">Change password</button>' : ""}
       <button type="button" class="prof-item danger" data-act="out">Logout</button></div>`;
     document.body.appendChild(menu);
+    menu.querySelector(".prof-theme").appendChild(makeSwitch("in-menu"));
     side.appendChild(btn);
+    if (!foot.querySelector(".theme-switch")) foot.insertBefore(makeSwitch("in-side"), foot.firstChild);
     const close = () => { menu.classList.remove("open"); setTimeout(() => { menu.hidden = true; }, 260); };
     btn.addEventListener("click", () => { menu.hidden = false; requestAnimationFrame(() => menu.classList.add("open")); });
     menu.addEventListener("click", (e) => {
