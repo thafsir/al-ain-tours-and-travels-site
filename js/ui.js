@@ -5,6 +5,12 @@
   const root = document.documentElement;
   const isDark = () => root.getAttribute("data-theme") === "dark";
   const setDark = (on) => { root.setAttribute("data-theme", on ? "dark" : "light"); try { sessionStorage.setItem(KEY, on ? "dark" : "light"); } catch (_) { /* storage blocked */ } };
+  // Logged-in pages open in the theme chosen when the person signed in (kept across refreshes).
+  const onAdminPage = !!document.querySelector(".side");
+  if (onAdminPage) {
+    let t = null; try { t = localStorage.getItem("alain_login_theme"); } catch (_) { /* blocked */ }
+    root.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  }
   // Night mode lasts while the tab is open (it carries from page to page), but a refresh goes back to light.
   let reloaded = false;
   try { const nav = performance.getEntriesByType("navigation")[0]; reloaded = !!nav && nav.type === "reload"; } catch (_) { /* older browsers */ }
@@ -13,7 +19,10 @@
     if (reloaded) sessionStorage.removeItem(KEY);
     saved = sessionStorage.getItem(KEY);
   } catch (_) { /* storage blocked */ }
-  root.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
+  if (!onAdminPage) root.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
+  // remember the theme at the moment of sign-in, so the logged-in pages match it
+  const loginForm = document.getElementById("login-form");
+  if (loginForm) loginForm.addEventListener("submit", () => { try { localStorage.setItem("alain_login_theme", isDark() ? "dark" : "light"); } catch (_) { /* blocked */ } }, true);
 
   const makeSwitch = (cls) => {
     const b = document.createElement("button");
@@ -52,7 +61,7 @@
       ${hasPw ? '<button type="button" class="prof-item" data-act="pw">Change password</button>' : ""}
       <button type="button" class="prof-item danger" data-act="out">Logout</button></div>`;
     document.body.appendChild(menu);
-    menu.querySelector(".prof-theme").appendChild(makeSwitch("in-menu"));
+
     side.appendChild(btn);
     paintAvatars(cachedAvatar());
     const close = () => { menu.classList.remove("open"); setTimeout(() => { menu.hidden = true; }, 260); };
@@ -91,10 +100,7 @@
   };
   // one switch at the top right of every logged-in page (desktop); phones use the account menu instead
   const hasSide = document.querySelector(".side");
-  if (hasSide) {
-    const top = makeSwitch("in-top");
-    document.body.appendChild(top);
-  }
+
   const linkMe = (side) => {
     const me = side.querySelector(".side-foot .me");
     if (me && !me.closest("a")) {

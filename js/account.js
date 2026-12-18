@@ -65,7 +65,7 @@
       $("#go").disabled = true;
       let r = null;
       try {
-        const res = await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ action: "reset", email }) });
+        const res = await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ action: "reset", email, site: new URL("../", location.href).href.replace(/\/$/, "") }) });
         r = await res.json().catch(() => null);
       } catch (_) { r = { ok: false, reason: "network" }; }
       $("#go").disabled = false;

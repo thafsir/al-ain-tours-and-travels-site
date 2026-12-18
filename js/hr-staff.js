@@ -150,7 +150,7 @@
     const sal = f2("inv_salary").value;
     const body = { action: "invite", token: (JSON.parse(sessionStorage.getItem(KEY) || "{}")).token, email, name, role: f2("inv_role").value,
       manager_id: f2("inv_role").value === "staff" ? (f2("inv_manager").value || null) : null,
-      salary: sal === "" ? null : Number(sal), salary_from: f2("inv_from").value || null, leave_quota: Number(f2("inv_leave").value || 0) };
+      salary: sal === "" ? null : Number(sal), salary_from: f2("inv_from").value || null, leave_quota: Number(f2("inv_leave").value || 0), site: new URL("../", location.href).href.replace(/\/$/, "") };
     const btn = f2("inv-send"); btn.disabled = true;
     try {
       const res = await fetch(`${cfg.supabaseUrl}/functions/v1/account-mail`, { method: "POST", headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify(body) });
