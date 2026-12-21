@@ -60,3 +60,4 @@ Any static host works: Netlify (drag the folder), Vercel, Cloudflare Pages or Gi
 
 ## To finish
 - Optional: add photos in `public/images/` for the hero and service cards.
+<!-- Last edited via Claude -->
