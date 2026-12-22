@@ -53,3 +53,9 @@
   .lg-card h2{font-size:1.6rem}
 }
 @media (prefers-reduced-motion:reduce){.lg-btn{transition:none}}
+
+/* eye button: always visible, even if the script re-renders it */
+.lg-pw button.lg-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:#eef0ff;color:#14187a;cursor:pointer}
+.lg-pw button.lg-eye:hover{background:#dfe4ff}
+.lg-pw button.lg-eye svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none}
+.lg-pw input{padding-right:58px}
