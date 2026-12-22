@@ -13,15 +13,15 @@
     }
   };
   // Logged-in pages open in the theme chosen when the person signed in (kept across refreshes).
+  // logged-in pages always use the light theme (night mode is off there) and load the shell styles
   const onAdminPage = !!document.querySelector(".side");
   if (onAdminPage) {
-    let t = null;
-    try {
-      t = localStorage.getItem("alain_login_theme");
-    } catch (_) {
-      /* blocked */
+    root.setAttribute("data-theme", "light");
+    if (!document.querySelector('link[href$="admin-shell.css"]')) {
+      const shell = document.createElement("link");
+      shell.rel = "stylesheet"; shell.href = (location.pathname.includes("/login/") ? "../css/admin-shell.css" : "../css/admin-shell.css");
+      document.head.appendChild(shell);
     }
-    root.setAttribute("data-theme", t === "dark" ? "dark" : "light");
   }
   // Night mode lasts while the tab is open (it carries from page to page), but a refresh goes back to light.
   let reloaded = false;
