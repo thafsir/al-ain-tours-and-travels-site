@@ -1,0 +1,9 @@
+/* Round 7: Staff login button visible on phones */
+.btn-staff{display:inline-flex !important;align-items:center;padding:8px 10px;font-size:.8rem;color:#14187a;font-weight:700;border:1.5px solid #14187a;border-radius:999px;white-space:nowrap}
+.btn-staff:hover{background:#14187a;color:#fff}
+@media (max-width:820px){
+  .bar-end{gap:6px}
+  .btn-enquire{padding:8px 12px;font-size:.78rem}
+  .btn-staff{padding:7px 10px;font-size:.76rem}
+  .nav a.btn-staff{display:flex !important;justify-content:center;border:1.5px solid #14187a;margin-top:8px;color:#14187a}
+}
