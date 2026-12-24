@@ -2,12 +2,7 @@
 .ci-card p{line-height:1.7;margin:0}
 .ci-card p a{display:inline;white-space:nowrap;padding:0;margin:0;font-variant-numeric:tabular-nums}
 
-/* Round 13: every slide has the same text block height, so the space under the headline and tags is the same on all slides */
-@media (min-width:821px){
-  .copy{min-height:330px}
-}
-
-/* Round 10/11: desktop fits on one screen at 100% zoom: service tabs and the first row of panels stay visible */
+/* Round 14: desktop hero. Space under the header, the same text block on all four slides, and the Flights row of panels visible on screen */
 @media (min-width:821px){
   .site-header .bar{width:min(1040px,calc(100% - 40px));height:66px;gap:18px}
   .site-header .brand img{height:44px}
@@ -15,9 +10,9 @@
   .nav a{padding:8px 12px;font-size:.88rem}
   .btn-enquire{padding:9px 16px;font-size:.86rem}
   .btn-staff{padding:8px 14px;font-size:.84rem}
-  .hero{height:calc(100vh - 220px);min-height:440px;max-height:560px}
-  .hero-wrap{padding-top:16px;padding-bottom:96px}
-  .copy{max-width:600px}
+  .hero{height:calc(100vh - 300px);min-height:400px;max-height:540px}
+  .hero-wrap{padding-top:36px;padding-bottom:92px}
+  .copy{max-width:600px;min-height:300px}
   .kicker{font-size:.66rem;padding:5px 11px;margin-bottom:10px}
   .hero h1{font-size:clamp(1.9rem,3.4vw,2.9rem);margin-bottom:10px;line-height:1.05}
   .hero p{font-size:.95rem;line-height:1.5}
@@ -27,7 +22,7 @@
   .chips li{padding:5px 11px;font-size:.8rem}
   .dots{bottom:12px;width:min(880px,calc(100% - 40px));padding:6px}
   .dots b{padding:8px 12px;font-size:.88rem;white-space:nowrap}
-  .panels{width:min(1040px,calc(100% - 40px));margin-top:12px !important}
+  .panels{width:min(1040px,calc(100% - 40px));margin-top:14px !important}
   .panel{padding:12px;gap:10px;min-height:0}
   .panel-ic{width:42px;height:42px;border-radius:14px}
   .panel-t b{font-size:.98rem}
