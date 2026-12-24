@@ -68,3 +68,6 @@ body.admin{background:var(--bg) !important;color:var(--ink)}
   .toast{bottom:90px !important;left:14px !important;right:14px !important}
   dialog{border-radius:22px 22px 0 0 !important}
 }
+
+/* Change password lives on the My profile page, so it is not shown in the top bar. */
+.side-foot [data-pw]{display:none !important}
