@@ -1230,6 +1230,7 @@ td{padding:8px;border-bottom:1px solid #eef0fa}.r{text-align:right;white-space:n
     });
   }
 
+  { const s = document.createElement("script"); s.src = "../js/shell-fix.js"; document.head.appendChild(s); }
   const page = document.body.dataset.page;
   if (page === "attendance") attendancePage();
   if (page === "salary") salaryPage();
