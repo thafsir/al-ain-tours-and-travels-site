@@ -47,6 +47,7 @@ img,iframe,video{max-width:100%}
   .fx-track{gap:26px;font-size:.92rem}
   /* sections */
   .section{padding:60px 0}
+  #services{padding-top:22px}
   .head{margin-bottom:26px}
   .head h2{font-size:1.6rem}
   .head p{font-size:.95rem}

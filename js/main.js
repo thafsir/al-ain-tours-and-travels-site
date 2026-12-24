@@ -324,7 +324,7 @@
     }
     const distance = Math.max(unitWidth * copies, need);
     fxTrack.style.animationDuration =
-      Math.max(140, Math.round(distance / 22)) + "s";
+      Math.max(110, Math.round(distance / 28)) + "s";
   };
   let fxTimer;
   addEventListener("resize", () => {
