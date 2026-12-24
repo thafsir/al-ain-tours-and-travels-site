@@ -1,3 +1,3 @@
-/* Round 8: contact phone numbers line up */
-.ci-card p a{display:block;margin:0;padding:0;line-height:1.7;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ci-card p{font-variant-numeric:tabular-nums}
+/* Round 9: phone numbers keep the same spacing */
+.ci-card p{line-height:1.7;margin:0}
+.ci-card p a{display:inline;white-space:nowrap;padding:0;margin:0;font-variant-numeric:tabular-nums}
