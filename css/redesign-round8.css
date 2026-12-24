@@ -2,7 +2,7 @@
 .ci-card p{line-height:1.7;margin:0}
 .ci-card p a{display:inline;white-space:nowrap;padding:0;margin:0;font-variant-numeric:tabular-nums}
 
-/* Round 17: desktop hero. Service cards sit below the hero image, with the slide tabs inside the image */
+/* Round 18: desktop hero. Slide tabs sit in the middle of the free space under the text, so the gap above and below them is even. Service cards stay below the image */
 @media (min-width:821px){
   .site-header .bar{width:min(1040px,calc(100% - 40px));height:66px;gap:18px}
   .site-header .brand img{height:44px}
@@ -20,7 +20,7 @@
   .hero-actions .btn{padding:10px 18px;font-size:.9rem}
   .chips{margin-top:12px}
   .chips li{padding:5px 11px;font-size:.8rem}
-  .dots{bottom:12px;width:min(880px,calc(100% - 40px));padding:6px}
+  .dots{bottom:max(40px,9vh);width:min(880px,calc(100% - 40px));padding:6px}
   .dots b{padding:8px 12px;font-size:.88rem;white-space:nowrap}
   .panels{width:min(1040px,calc(100% - 40px));margin-top:24px !important;position:relative;z-index:5}
   .panel{padding:12px;gap:10px;min-height:0}
