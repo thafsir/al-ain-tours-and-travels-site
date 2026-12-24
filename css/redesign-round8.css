@@ -2,7 +2,7 @@
 .ci-card p{line-height:1.7;margin:0}
 .ci-card p a{display:inline;white-space:nowrap;padding:0;margin:0;font-variant-numeric:tabular-nums}
 
-/* Round 14: desktop hero. Space under the header, the same text block on all four slides, and the Flights row of panels visible on screen */
+/* Round 15: desktop hero. Clear space between the header and the text pill, same on all four slides; Flights panels still visible */
 @media (min-width:821px){
   .site-header .bar{width:min(1040px,calc(100% - 40px));height:66px;gap:18px}
   .site-header .brand img{height:44px}
@@ -10,8 +10,8 @@
   .nav a{padding:8px 12px;font-size:.88rem}
   .btn-enquire{padding:9px 16px;font-size:.86rem}
   .btn-staff{padding:8px 14px;font-size:.84rem}
-  .hero{height:calc(100vh - 300px);min-height:400px;max-height:540px}
-  .hero-wrap{padding-top:36px;padding-bottom:92px}
+  .hero{height:calc(100vh - 250px);min-height:420px;max-height:580px}
+  .hero-wrap{padding-top:96px;padding-bottom:92px}
   .copy{max-width:600px;min-height:300px}
   .kicker{font-size:.66rem;padding:5px 11px;margin-bottom:10px}
   .hero h1{font-size:clamp(1.9rem,3.4vw,2.9rem);margin-bottom:10px;line-height:1.05}
