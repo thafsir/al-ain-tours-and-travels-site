@@ -32,18 +32,6 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-header" id="top">
-  <div class="util">
-    <div class="wrap util-row">
-      <div class="util-left">
-        <a href="tel:+919663412578" class="util-item"><span class="util-dot"></span>+91 9663412578</a>
-        <a href="mailto:alaincomunication@gmail.com" class="util-item">alaincomunication@gmail.com</a>
-      </div>
-      <div class="util-right">
-        <span class="util-note">Reply within one working day</span>
-        <a href="https://wa.me/919663412578" target="_blank" rel="noopener" class="util-item util-wa">WhatsApp</a>
-      </div>
-    </div>
-  </div>
   <div class="wrap bar">
     <a class="brand" href="#home" aria-label="Al Ain Tours &amp; Travels, home"><img src="public/images/logo.png" alt="Al Ain Tours &amp; Travels" width="92" height="62"></a>
     <nav id="nav" class="nav" aria-label="Main">
@@ -250,7 +238,7 @@
     document.getElementById('ttl').textContent=s[1].replace(/&amp;/g,'&');
     document.getElementById('sub').textContent=s[2];
   }
-  dots.forEach(function(d,j){d.addEventListener('click',function(){go(j)})});
+  dots.forEach(function(d,j){d.addEventListener('click',function(){go(j);start();})});
   function start(){clearInterval(t);t=setInterval(function(){go(i+1)},6000)}
   start();
   var h=document.getElementById('home');
