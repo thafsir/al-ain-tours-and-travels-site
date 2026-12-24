@@ -2,9 +2,10 @@
 .ci-card p{line-height:1.7;margin:0}
 .ci-card p a{display:inline;white-space:nowrap;padding:0;margin:0;font-variant-numeric:tabular-nums}
 
-/* Round 12: every slide keeps the same space: headline and text reserve two lines, so buttons and tags stay in place */
-.hero h1{min-height:2.2em}
-.hero p{min-height:3em}
+/* Round 13: every slide has the same text block height, so the space under the headline and tags is the same on all slides */
+@media (min-width:821px){
+  .copy{min-height:330px}
+}
 
 /* Round 10/11: desktop fits on one screen at 100% zoom: service tabs and the first row of panels stay visible */
 @media (min-width:821px){
