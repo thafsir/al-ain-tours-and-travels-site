@@ -1,0 +1,3 @@
+/* Round 8: contact phone numbers line up */
+.ci-card p a{display:block;margin:0;padding:0;line-height:1.7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ci-card p{font-variant-numeric:tabular-nums}
