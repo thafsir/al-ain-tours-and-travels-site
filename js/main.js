@@ -53,7 +53,7 @@
     const y =
       hash === "#top"
         ? 0
-        : el.getBoundingClientRect().top + scrollY - (header.offsetHeight - 2);
+        : el.getBoundingClientRect().top + scrollY - (header.getBoundingClientRect().height - 2);
     scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
     history.replaceState(null, "", hash === "#top" ? location.pathname : hash);
   };
@@ -323,8 +323,10 @@
       fxTrack.innerHTML = half + half;
     }
     const distance = Math.max(unitWidth * copies, need);
+    // divide by the page zoom so the strip moves at the same on-screen speed on desktop and phones
+    const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     fxTrack.style.animationDuration =
-      Math.max(110, Math.round(distance / 28)) + "s";
+      Math.max(110, Math.round((distance * zoom) / 28)) + "s";
   };
   let fxTimer;
   addEventListener("resize", () => {

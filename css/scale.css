@@ -1,0 +1,12 @@
+/* Desktop screens are drawn at 80%, so 100% browser zoom looks the way 80% did.
+   Change .8 to make everything bigger or smaller. Phones and tablets are not scaled. */
+@media screen and (min-width:1025px){
+  html{--ui-scale:.8;zoom:var(--ui-scale)}
+
+  /* screen-height sizes shrink with the zoom, so divide them by the scale to keep them full height */
+  .lg,.lg-wrap,body.admin,.shell,.login{min-height:calc(100vh / var(--ui-scale))}
+  .side{height:calc(100vh / var(--ui-scale))}
+  .hero{height:calc(100vh / var(--ui-scale) - 250px)}
+  dialog,dialog form{max-height:calc(100dvh / var(--ui-scale) - 24px)}
+  .pslip-frame{height:min(70vh / var(--ui-scale),640px)}
+}
