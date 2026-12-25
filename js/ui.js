@@ -150,16 +150,24 @@
       if (target) target.click();
     });
   };
-  // profile photo: shown in the sidebar and account menu instead of the initial
+  // profile photo in the phone account menu. The top bar avatar is painted only by shell-fix.js:
+  // two scripts painting the same element kept overwriting each other and froze the page after sign-in.
   const cachedAvatar = () => sessionStorage.getItem("alain_avatar") || "";
+  const sessionName = () => {
+    try {
+      return (JSON.parse(sessionStorage.getItem("alain_admin") || "null") || {}).name;
+    } catch (_) {
+      return "";
+    }
+  };
   const paintAvatars = (src) => {
     const init =
-      (sessionStorage.getItem("alain_me_name") || "?")
+      (sessionStorage.getItem("alain_me_name") || sessionName() || "?")
         .trim()
         .charAt(0)
         .toUpperCase() || "?";
     document
-      .querySelectorAll(".side .av, .side .prof-btn, .prof-av")
+      .querySelectorAll(".prof-av")
       .forEach((el) => {
         const key = (src || "") + "|" + init;
         if (el.dataset.av === key) return;
