@@ -13,15 +13,15 @@
     }
   };
   // Logged-in pages open in the theme chosen when the person signed in (kept across refreshes).
+  // logged-in pages always use the light theme (night mode is off there) and load the shell styles
   const onAdminPage = !!document.querySelector(".side");
   if (onAdminPage) {
-    let t = null;
-    try {
-      t = localStorage.getItem("alain_login_theme");
-    } catch (_) {
-      /* blocked */
+    root.setAttribute("data-theme", "light");
+    if (!document.querySelector('link[href$="admin-shell.css"]')) {
+      const shell = document.createElement("link");
+      shell.rel = "stylesheet"; shell.href = (location.pathname.includes("/login/") ? "../css/admin-shell.css" : "../css/admin-shell.css");
+      document.head.appendChild(shell);
     }
-    root.setAttribute("data-theme", t === "dark" ? "dark" : "light");
   }
   // Night mode lasts while the tab is open (it carries from page to page), but a refresh goes back to light.
   let reloaded = false;
@@ -150,16 +150,24 @@
       if (target) target.click();
     });
   };
-  // profile photo: shown in the sidebar and account menu instead of the initial
+  // profile photo in the phone account menu. The top bar avatar is painted only by shell-fix.js:
+  // two scripts painting the same element kept overwriting each other and froze the page after sign-in.
   const cachedAvatar = () => sessionStorage.getItem("alain_avatar") || "";
+  const sessionName = () => {
+    try {
+      return (JSON.parse(sessionStorage.getItem("alain_admin") || "null") || {}).name;
+    } catch (_) {
+      return "";
+    }
+  };
   const paintAvatars = (src) => {
     const init =
-      (sessionStorage.getItem("alain_me_name") || "?")
+      (sessionStorage.getItem("alain_me_name") || sessionName() || "?")
         .trim()
         .charAt(0)
         .toUpperCase() || "?";
     document
-      .querySelectorAll(".side .av, .side .prof-btn, .prof-av")
+      .querySelectorAll(".prof-av")
       .forEach((el) => {
         const key = (src || "") + "|" + init;
         if (el.dataset.av === key) return;

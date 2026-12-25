@@ -1,0 +1,32 @@
+/* Round 5: header, WhatsApp bubble, panel links */
+.card{scroll-margin-top:120px}
+/* header */
+.site-header{position:sticky;top:0;z-index:70;background:#fff;box-shadow:0 1px 0 rgba(20,24,122,.08),0 10px 30px -22px rgba(13,16,80,.35)}
+.util{background:linear-gradient(90deg,#0d1050,#14187a);color:#c9cef6;font-size:.82rem}
+.util-row{display:flex;justify-content:space-between;align-items:center;gap:16px;height:38px}
+.util-left,.util-right{display:flex;align-items:center;gap:22px}
+.util-item{display:inline-flex;align-items:center;gap:8px;color:#e6e9ff;transition:color .2s}
+.util-item:hover{color:#fff}
+.util-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.2)}
+.util-note{color:#aeb4ee}
+.util-wa{color:#8ff0b8;font-weight:700}
+.site-header .bar{display:flex;align-items:center;gap:28px;height:80px}
+.site-header .brand img{height:54px;width:auto;display:block}
+.nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.nav a{position:relative;padding:10px 6px;margin:0 10px;color:#3b4170;font-weight:600;font-size:.95rem;transition:color .25s}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(90deg,#e5242b,#f6b93b);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.nav a:hover,.nav a.is-active{color:#14187a}
+.nav a:hover::after,.nav a.is-active::after{transform:scaleX(1)}
+.bar-end{display:flex;align-items:center;gap:14px}
+.btn-enquire{display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;background:#14187a;color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 12px 24px -14px rgba(20,24,122,.9);transition:transform .25s,background .25s,box-shadow .25s}
+.btn-enquire:hover{background:#e5242b;transform:translateY(-2px);box-shadow:0 16px 28px -14px rgba(229,36,43,.9)}
+.btn-staff{color:#14187a;font-weight:600;font-size:.9rem;padding:10px 4px}
+.btn-staff:hover{color:#e5242b}
+.burger{display:none}
+@media(max-width:1100px){.nav a{margin:0 6px}.util-note{display:none}}
+@media(max-width:860px){.util{display:none}.nav{display:none}.burger{display:flex}.btn-staff{display:none}.site-header .bar{height:70px}.site-header .brand img{height:46px}.btn-enquire{padding:10px 16px;font-size:.86rem}}
+/* WhatsApp bubble: green mark on a white disc, always visible */
+.wa-float{background:#25d366;color:#05361a;padding:8px 20px 8px 8px;gap:12px}
+.wa-float svg{width:40px;height:40px;padding:9px;box-sizing:border-box;border-radius:50%;background:#fff;flex:none}
+.wa-float svg path{fill:#1faa53 !important;stroke:none !important}
+.wa-float span{color:#05361a;font-weight:700}

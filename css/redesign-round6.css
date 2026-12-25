@@ -1,0 +1,14 @@
+/* Round 6: WhatsApp mark without a disc, map and form equal height, plain nav, panels clear of the slide tabs */
+.wa-float{background:#25d366;color:#fff;padding:12px 22px 12px 14px;gap:10px}
+.wa-float svg{width:30px;height:30px;padding:0;background:none;border-radius:0;color:#fff;flex:none}
+.wa-float svg path{fill:#fff !important;stroke:none !important}
+.wa-float span{color:#fff;font-weight:700}
+.nav a::after{display:none !important}
+.nav a{border-radius:999px;padding:10px 14px;margin:0 4px}
+.nav a:hover{background:#f3f5fc;color:#14187a}
+.nav a.is-active{background:#eef0ff;color:#14187a}
+.panels{margin-top:32px !important}
+.contact-grid{align-items:stretch}
+.contact-info{display:flex;flex-direction:column;height:100%}
+.map-card{flex:1 1 auto;min-height:260px;height:auto}
+.form{height:100%;align-self:stretch}

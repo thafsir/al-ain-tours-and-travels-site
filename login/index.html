@@ -1,26 +1,64 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<title>Admin login | Al Ain Tours &amp; Travels</title>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/png" href="../public/images/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/ui-polish.css">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff login | Al Ain Tours &amp; Travels</title>
+<link rel="icon" type="image/png" href="../public/images/favicon.png">
+<meta name="theme-color" content="#0d1050">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/login.css">
+<link rel="stylesheet" href="../css/ui-polish.css">
+<link rel="stylesheet" href="../css/scale.css">
 </head>
-<body class="admin" data-page="login">
-<div class="login">
-  <aside class="login-brand">
-    <img src="../public/images/logo.png" alt="Al Ain Tours &amp; Travels" width="260" height="176">
-    <div><h1>Admin portal</h1><p>Sign in to review customer enquiries, manage Western Union customer records and look after your team.</p></div>
-    <span>&copy; Al Ain Tours &amp; Travels</span>
-  </aside>
-  <section class="login-panel"><div class="login-card">
-    <h2>Welcome back</h2><p class="sub">Sign in with your account to continue.</p>
-    <div class="alert" id="alert" role="alert" hidden></div>
-    <form id="login-form" novalidate>
-      <div class="field"><label for="username">Username</label><div class="iw"><i data-i="user"></i><input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div></div>
-      <div class="field"><label for="password">Password</label><div class="pw"><span class="lead-ic" data-i="lock"></span><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="toggle-pw" aria-label="Show password"></button></div></div>
-      <button class="btn btn-red btn-block" id="login-btn" type="submit"><span class="label">Sign in</span></button>
-    </form>
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px"><a class="back" href="../forgot-password/" style="margin:0">Forgot password?</a><a class="back" href="../" style="margin:0"><i data-i="back"></i>Back to website</a></div>
-  </div></section>
-</div>
-<noscript><p class="alert" style="margin:20px">JavaScript is required for the admin portal.</p></noscript><script src="../js/config.js"></script><script src="../js/admin.js"></script>
+<body class="lg" data-page="login">
+<main class="lg-wrap">
+  <section class="lg-brand" aria-label="Staff portal">
+    <a class="lg-logo" href="../"><img src="../public/images/logo.png" alt="Al Ain Tours &amp; Travels" width="150" height="100"></a>
+    <div class="lg-copy">
+      <span class="lg-badge">Staff portal</span>
+      <h1>Everything your team needs, in one place.</h1>
+      <p>Review enquiries, look after customer records, manage attendance and payroll, and keep your team up to date.</p>
+      <ul class="lg-points">
+        <li><span></span>Customer enquiries and follow-up</li>
+        <li><span></span>Attendance, leave and payslips</li>
+        <li><span></span>Team profiles and roles</li>
+      </ul>
+    </div>
+    <p class="lg-foot">&copy; Al Ain Tours &amp; Travels, Deralakatte, Mangalore</p>
+  </section>
+
+  <section class="lg-panel">
+    <div class="lg-card">
+      <a class="lg-back" href="../">&larr; Back to website</a>
+      <h2>Welcome back</h2>
+      <p class="lg-sub">Sign in with your username and password.</p>
+      <div class="lg-alert" id="alert" role="alert" hidden></div>
+      <form id="login-form" novalidate>
+        <label class="lg-field">
+          <span>Username</span>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+        </label>
+        <label class="lg-field">
+          <span>Password</span>
+          <span class="lg-pw">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="toggle-pw" class="lg-eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </span>
+        </label>
+        <button class="lg-btn" id="login-btn" type="submit"><span class="label">Sign in</span></button>
+      </form>
+      <div class="lg-links">
+        <a href="../forgot-password/">Forgot password?</a>
+      </div>
+    </div>
+  </section>
+</main>
+<noscript><p class="lg-noscript">JavaScript is required to sign in.</p></noscript>
+<script src="../js/config.js"></script>
+<script src="../js/admin.js"></script>
 <script src="../js/ui.js"></script>
-</body></html>
+</body>
+</html>

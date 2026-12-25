@@ -48,3 +48,4 @@
   });
   add();
 })();
+(function () { var s = document.createElement("script"); s.src = "../js/shell-fix.js"; document.head.appendChild(s); })();
